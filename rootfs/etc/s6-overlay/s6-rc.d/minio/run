@@ -1,0 +1,13 @@
+#!/command/with-contenv sh
+set -e
+
+source /data/secret/env
+mkdir -p /data/minio
+
+export MINIO_ROOT_USER="${MINIO_ROOT_USER:-minioadmin}"
+export MINIO_ROOT_PASSWORD="${MINIO_ROOT_PASSWORD:-minioadmin}"
+
+echo "[minio] Starting MinIO..."
+exec minio server /data/minio \
+  --address 127.0.0.1:9000 \
+  --console-address 127.0.0.1:9001

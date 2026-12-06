@@ -1,0 +1,50 @@
+#!/command/with-contenv sh
+set -e
+
+source /data/secret/env
+
+MINIO_BUCKET="${AFILMORY_MINIO_BUCKET:-photos}"
+
+echo "[core] Waiting for PostgreSQL..."
+until pg_isready -h 127.0.0.1 -p 5432 -U afilmory >/dev/null 2>&1; do
+  sleep 2
+done
+
+echo "[core] Ensuring database exists..."
+psql -h 127.0.0.1 -U afilmory -d postgres -tc "SELECT 1 FROM pg_database WHERE datname='afilmory'" | grep -q 1 \
+  || psql -h 127.0.0.1 -U afilmory -d postgres -c "CREATE DATABASE afilmory"
+
+psql -h 127.0.0.1 -U afilmory -d postgres -c "ALTER USER afilmory PASSWORD '${PG_PASSWORD}'" >/dev/null
+
+echo "[core] Waiting for Redis..."
+until redis-cli -h 127.0.0.1 ping 2>/dev/null | grep -q PONG; do
+  sleep 2
+done
+
+echo "[core] Waiting for MinIO..."
+until curl -sf http://127.0.0.1:9000/minio/health/ready >/dev/null 2>&1; do
+  sleep 2
+done
+
+echo "[core] Ensuring MinIO bucket '${MINIO_BUCKET}' exists..."
+mc alias set local http://127.0.0.1:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null 2>&1 || true
+mc mb --ignore-existing "local/${MINIO_BUCKET}" >/dev/null 2>&1 || true
+
+export HOSTNAME="0.0.0.0"
+export PORT="1841"
+export NODE_ENV="production"
+# 单租户模式：IP / 裸域名直连时回落到 root 租户，免去配置域名
+export AFILMORY_SINGLE_TENANT="true"
+export DATABASE_URL="postgresql://afilmory:${PG_PASSWORD}@127.0.0.1:5432/afilmory"
+export REDIS_URL="redis://127.0.0.1:6379/0"
+export AFILMORY_MINIO_ENDPOINT="http://127.0.0.1:9000"
+export AFILMORY_MINIO_BUCKET="${MINIO_BUCKET}"
+export AFILMORY_MINIO_ACCESS_KEY="${MINIO_ROOT_USER:-minioadmin}"
+export AFILMORY_MINIO_SECRET_KEY="${MINIO_ROOT_PASSWORD}"
+export AFILMORY_MINIO_REGION="us-east-1"
+
+echo "[core] Running database migrations..."
+node ./dist/main.js db:migrate
+
+echo "[core] Starting Afilmory..."
+exec node ./dist/main.js

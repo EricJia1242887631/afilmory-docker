@@ -25,8 +25,13 @@ export class RootAccountProvisioner {
 
   async ensureRootAccount(rootTenantId: string): Promise<void> {
     const db = this.dbAccessor.get()
-    const email = env.DEFAULT_SUPERADMIN_EMAIL
-    const username = env.DEFAULT_SUPERADMIN_USERNAME
+    const email = (process.env.AFILMORY_ADMIN_EMAIL?.trim() || env.DEFAULT_SUPERADMIN_EMAIL).toLowerCase()
+    const username = process.env.AFILMORY_ADMIN_USERNAME?.trim() || env.DEFAULT_SUPERADMIN_USERNAME
+    const presetPassword = process.env.AFILMORY_ADMIN_PASSWORD?.trim() || null
+    const hasValidPresetPassword = Boolean(presetPassword && presetPassword.length >= 8)
+    if (presetPassword && !hasValidPresetPassword) {
+      log.warn('AFILMORY_ADMIN_PASSWORD must be at least 8 characters; falling back to a generated password.')
+    }
 
     const [existing] = await db
       .select({ id: authUsers.id, role: authUsers.role })
@@ -54,7 +59,9 @@ export class RootAccountProvisioner {
       return
     }
 
-    const password = randomBytes(16).toString('base64url')
+    const password = (presetPassword && presetPassword.length >= 8)
+      ? presetPassword
+      : randomBytes(16).toString('base64url')
 
     try {
       const auth = await this.authProvider.getAuthForTenant({ id: rootTenantId, slug: ROOT_TENANT_SLUG })
@@ -80,7 +87,11 @@ export class RootAccountProvisioner {
 
       await this.memberships.ensureOwnerMembership(userId, rootTenantId)
 
-      this.printRootInstructions(email, username, password)
+      if (hasValidPresetPassword) {
+        log.info(`Root account provisioned (${email}). Password was set from AFILMORY_ADMIN_PASSWORD.`)
+      } else {
+        this.printRootInstructions(email, username, password)
+      }
     } catch (error) {
       log.error('Failed to provision root account', error)
     }
@@ -92,7 +103,7 @@ export class RootAccountProvisioner {
       '',
       '============================================================',
       'Root dashboard access provisioned.',
-      `  Dashboard URL: ${urls.shift()}/root-login`,
+      `  Dashboard URL: ${urls.shift()}/login`,
       ...(urls.length > 0 ? urls.map((url) => `  Alternate URL: ${url}`) : []),
       `  Email: ${email}`,
       `  Username: ${username}`,

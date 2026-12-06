@@ -1,0 +1,15 @@
+#!/command/with-contenv sh
+set -e
+
+mkdir -p /data/postgres
+chown -R postgres:postgres /data/postgres 2>/dev/null || true
+
+# 首次初始化数据目录
+if [ ! -s /data/postgres/PG_VERSION ]; then
+  echo "[postgres] Initializing data directory..."
+  su postgres -c "initdb -D /data/postgres -U afilmory --auth=trust --auth-local=trust"
+  echo "listen_addresses = '127.0.0.1'" >> /data/postgres/postgresql.conf
+fi
+
+echo "[postgres] Starting PostgreSQL..."
+exec su postgres -c "postgres -D /data/postgres"

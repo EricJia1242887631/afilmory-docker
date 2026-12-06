@@ -98,6 +98,11 @@ export class TenantContextResolver {
     if (!derivedSlug && this.isRootTenantPath(context.req.path)) {
       derivedSlug = ROOT_TENANT_SLUG
     }
+    // 单租户自托管模式：通过 IP / 裸域名访问且无法从 Host 推导 slug 时，默认落到 root 租户，
+    // 让 NAS 用户无需配置域名或 root. 子域即可直接使用相册与后台。
+    if (!derivedSlug && process.env.AFILMORY_SINGLE_TENANT === 'true') {
+      derivedSlug = ROOT_TENANT_SLUG
+    }
 
     const requestedSlug = derivedSlug ?? null
     this.log.verbose(

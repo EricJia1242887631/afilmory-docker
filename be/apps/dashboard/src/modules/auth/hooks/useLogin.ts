@@ -60,7 +60,10 @@ export function useLogin() {
       const isSuperAdmin = session.user.role === 'superadmin'
 
       if (isSuperAdmin) {
-        navigate('/superadmin/settings', { replace: true })
+        // 自托管（IP / 裸域名访问，无租户子域）时，超管即站点所有者，直接进入相册管理后台；
+        // 多租户 SaaS（存在租户子域）时仍进入平台控制台。
+        const hostSlug = getTenantSlugFromHost(window.location.hostname)
+        navigate(hostSlug ? '/superadmin/settings' : '/', { replace: true })
         return
       }
 

@@ -1,0 +1,105 @@
+# ============================================================
+# Stage 1: builder — 复用上游构建流程，产出 core 服务产物
+# ============================================================
+ARG BASE_IMAGE=node:26-alpine
+FROM ${BASE_IMAGE} AS builder
+ENV PNPM_HOME=/pnpm
+ENV PATH="$PNPM_HOME:$PATH"
+RUN npm install -g pnpm@12.3.2
+
+RUN sed -i 's#dl-cdn.alpinelinux.org#mirrors.aliyun.com#g' /etc/apk/repositories \
+  && apk add --no-cache python3 make g++ postgresql-dev
+
+WORKDIR /workspace
+
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY be/apps/core/package.json be/apps/core/package.json
+COPY be/apps/dashboard/package.json be/apps/dashboard/package.json
+COPY apps/web/package.json apps/web/package.json
+COPY patches/ ./patches/
+
+RUN pnpm fetch --filter core...
+RUN pnpm fetch --filter '@afilmory/web...'
+RUN pnpm fetch --filter '@afilmory/dashboard...'
+
+COPY . .
+
+RUN pnpm install --filter core... --filter '@afilmory/web...' --filter '@afilmory/dashboard...' --frozen-lockfile
+RUN pnpm --filter @afilmory/web build:serve \
+  && pnpm --filter @afilmory/dashboard build:prod:saas \
+  && pnpm --filter core build
+RUN mkdir -p be/apps/core/dist/static/web && cp -r apps/web/dist/* be/apps/core/dist/static/web/
+RUN mkdir -p be/apps/core/dist/static/dashboard && cp -r be/apps/dashboard/dist/* be/apps/core/dist/static/dashboard/
+
+# ============================================================
+# Stage 2: runtime — all-in-one（core + postgres + redis + minio）
+# ============================================================
+ARG BASE_IMAGE=node:26-alpine
+FROM ${BASE_IMAGE} AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+
+ARG TARGETARCH
+ARG GITHUB_DOWNLOAD_PREFIX=
+
+# 运行时依赖（图像处理 + 数据库/缓存 + 工具链）
+RUN sed -i 's#dl-cdn.alpinelinux.org#mirrors.aliyun.com#g' /etc/apk/repositories \
+  && apk add --no-cache \
+    curl \
+    bash \
+    tzdata \
+    xz \
+    perl \
+    exiftool \
+    perl-image-exiftool \
+    vips \
+    libheif \
+    libc6-compat \
+    gcompat \
+    postgresql-libs \
+    postgresql \
+    redis \
+    minio \
+    minio-client \
+  && apk add --no-cache --virtual .build-deps \
+    python3 \
+    make \
+    g++ \
+    postgresql-dev \
+  && EXIFTOOL_BIN="$(command -v exiftool)" \
+  && ln -sf "${EXIFTOOL_BIN}" /usr/local/bin/exiftool
+
+ENV EXIFTOOL_PATH=/usr/local/bin/exiftool
+
+# s6-overlay v3
+RUN S6_ARCH="$( [ "$TARGETARCH" = "arm64" ] && echo aarch64 || echo x86_64 )" \
+  && curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors "${GITHUB_DOWNLOAD_PREFIX}https://github.com/just-containers/s6-overlay/releases/download/v3.2.0.2/s6-overlay-noarch.tar.xz" | tar -C / -Jxpf - \
+  && curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors "${GITHUB_DOWNLOAD_PREFIX}https://github.com/just-containers/s6-overlay/releases/download/v3.2.0.2/s6-overlay-${S6_ARCH}.tar.xz" | tar -C / -Jxpf -
+
+# MinIO 服务端 + 客户端（通过 apk 安装，见上方依赖）
+
+# 复制 core 构建产物
+COPY --from=builder /workspace/be/apps/core/dist ./dist
+COPY --from=builder /workspace/be/packages/db/migrations ./migrations
+COPY --from=builder /workspace/patches/ ./patches/
+
+# 安装 dist 依赖（编译 native 模块后再移除构建工具）
+# node-gyp 编译 libpq 需下载 Node 头文件，nodejs.org 在受限网络下易超时，改用镜像源
+ENV npm_config_disturl=https://npmmirror.com/mirrors/node
+RUN if [ -f dist/package.json ]; then \
+      cd dist && npm install --omit=dev --no-audit --no-fund; \
+    fi \
+  && apk del .build-deps
+
+# s6-overlay 配置与启动脚本
+COPY rootfs/ /
+
+RUN chmod +x /etc/cont-init.d/*.sh \
+  && chmod +x /etc/s6-overlay/s6-rc.d/*/run
+
+# 持久化数据目录
+VOLUME /data
+
+EXPOSE 1841
+
+ENTRYPOINT ["/init"]

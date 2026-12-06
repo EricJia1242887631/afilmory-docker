@@ -1,0 +1,7 @@
+#!/command/with-contenv sh
+set -e
+
+mkdir -p /data/redis
+
+echo "[redis] Starting Redis..."
+exec redis-server --appendonly yes --dir /data/redis --bind 127.0.0.1

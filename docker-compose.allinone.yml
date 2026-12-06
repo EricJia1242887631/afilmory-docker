@@ -1,0 +1,24 @@
+services:
+  afilmory:
+    image: squarerootoft/afilmory:latest
+    container_name: afilmory
+    ports:
+      # 左侧为群晖上的端口，可按需修改；右侧固定 1841，请勿改动
+      - "1841:1841"
+    volumes:
+      # 所有数据（数据库 / 照片 / 配置 / 密钥）都在这里，请定期备份
+      - ./data:/data
+    environment:
+      # 首次启动时创建管理员账号，之后修改不会覆盖已有账号
+      - AFILMORY_ADMIN_EMAIL=admin@example.com
+      - AFILMORY_ADMIN_PASSWORD=change-me-please
+      - AFILMORY_ADMIN_USERNAME=root
+      - AFILMORY_MINIO_BUCKET=photos
+      - TZ=Asia/Shanghai
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:1841/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+    restart: unless-stopped
