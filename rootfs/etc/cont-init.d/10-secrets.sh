@@ -28,11 +28,18 @@ if [ ! -s "$SECRET_DIR/minio-root-password" ]; then
   chmod 600 "$SECRET_DIR/minio-root-password"
 fi
 
+# Better Auth 会话签名密钥（缺失会导致 better-auth 拒绝认证、管理员账号创建失败）
+if [ ! -s "$SECRET_DIR/better-auth-secret" ]; then
+  rand_hex 32 > "$SECRET_DIR/better-auth-secret"
+  chmod 600 "$SECRET_DIR/better-auth-secret"
+fi
+
 # 汇总环境文件，供 minio / core 服务读取
 cat > "$SECRET_DIR/env" <<EOF
 export CONFIG_ENCRYPTION_KEY="$(cat "$SECRET_DIR/config-encryption-key")"
 export PG_PASSWORD="$(cat "$SECRET_DIR/pg-password")"
 export MINIO_ROOT_USER="minioadmin"
 export MINIO_ROOT_PASSWORD="$(cat "$SECRET_DIR/minio-root-password")"
+export BETTER_AUTH_SECRET="$(cat "$SECRET_DIR/better-auth-secret")"
 EOF
 chmod 600 "$SECRET_DIR/env"
