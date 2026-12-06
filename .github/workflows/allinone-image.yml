@@ -192,6 +192,16 @@ jobs:
           docker buildx imagetools inspect \
             "${{ env.DOCKERHUB_IMAGE }}:${{ steps.tags.outputs.primary }}"
 
+      - name: Sync Docker Hub description
+        if: steps.tags.outputs.is_release == 'true'
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ env.DOCKERHUB_IMAGE }}
+          short-description: 'Afilmory 全合一镜像：相册 + PostgreSQL + Redis + MinIO，一个容器跑起来'
+          readme-filepath: ./README.dockerhub.md
+
       - name: Create GitHub Release
         if: steps.tags.outputs.is_release == 'true'
         uses: softprops/action-gh-release@v2
