@@ -31,7 +31,7 @@ v{上游版本}-{发布日期}[.{当日序号}]
 
 ### 新增
 
-- **all-in-one 单镜像**：Afilmory 主程序 + PostgreSQL 19 + Redis + MinIO 打包在一个容器内，拉取即用
+- **all-in-one 单镜像**：Afilmory 主程序 + PostgreSQL 17 + Redis 8 + MinIO 打包在一个容器内，拉取即用
 - **s6-overlay 进程管理**：四个服务按依赖顺序启动（数据库 → 缓存 → 对象存储 → 主程序），任一进程退出自动重启
 - **单卷持久化**：所有数据集中在 `/data`，内含 `postgres/` `redis/` `minio/` `secret/` 四个子目录
 - **免配置文件**：管理员账号通过 `AFILMORY_ADMIN_EMAIL` / `AFILMORY_ADMIN_PASSWORD` 环境变量预设，无需编辑 `config.json`
