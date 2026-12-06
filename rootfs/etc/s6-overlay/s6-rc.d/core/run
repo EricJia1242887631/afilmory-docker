@@ -27,8 +27,8 @@ until curl -sf http://127.0.0.1:9000/minio/health/ready >/dev/null 2>&1; do
 done
 
 echo "[core] Ensuring MinIO bucket '${MINIO_BUCKET}' exists..."
-mc alias set local http://127.0.0.1:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null 2>&1 || true
-mc mb --ignore-existing "local/${MINIO_BUCKET}" >/dev/null 2>&1 || true
+mcli alias set local http://127.0.0.1:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null 2>&1 || true
+mcli mb --ignore-existing "local/${MINIO_BUCKET}" >/dev/null 2>&1 || true
 
 export HOSTNAME="0.0.0.0"
 export PORT="1841"
