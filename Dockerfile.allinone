@@ -3,11 +3,16 @@
 # ============================================================
 ARG BASE_IMAGE=node:26-alpine
 FROM ${BASE_IMAGE} AS builder
+# 镜像源可切换：默认官方源（适合 CI / 海外），国内构建可传
+#   --build-arg APK_MIRROR=mirrors.aliyun.com
+#   --build-arg NPM_REGISTRY=https://registry.npmmirror.com
+ARG APK_MIRROR=dl-cdn.alpinelinux.org
+ARG NPM_REGISTRY=https://registry.npmjs.org
 ENV PNPM_HOME=/pnpm
 ENV PATH="$PNPM_HOME:$PATH"
-RUN npm install -g pnpm@12.3.2
+RUN npm install -g pnpm@12.3.2 --registry="${NPM_REGISTRY}"
 
-RUN sed -i 's#dl-cdn.alpinelinux.org#mirrors.aliyun.com#g' /etc/apk/repositories \
+RUN sed -i "s#dl-cdn.alpinelinux.org#${APK_MIRROR}#g" /etc/apk/repositories \
   && apk add --no-cache python3 make g++ postgresql-dev
 
 WORKDIR /workspace
@@ -19,8 +24,6 @@ COPY apps/web/package.json apps/web/package.json
 COPY patches/ ./patches/
 
 # 可切换 npm 源：默认官方源，国内构建可传 --build-arg NPM_REGISTRY=https://registry.npmmirror.com
-ARG NPM_REGISTRY=https://registry.npmjs.org
-
 RUN pnpm fetch --filter core... --registry "${NPM_REGISTRY}"
 RUN pnpm fetch --filter '@afilmory/web...' --registry "${NPM_REGISTRY}"
 RUN pnpm fetch --filter '@afilmory/dashboard...' --registry "${NPM_REGISTRY}"
@@ -43,11 +46,12 @@ ENV NODE_ENV=production
 WORKDIR /app
 
 ARG TARGETARCH
+ARG APK_MIRROR=dl-cdn.alpinelinux.org
 ARG NPM_REGISTRY=https://registry.npmjs.org
 ENV NODE_OPTIONS=--dns-result-order=ipv4first
 
 # 运行时依赖（图像处理 + 数据库/缓存 + 工具链）
-RUN sed -i 's#dl-cdn.alpinelinux.org#mirrors.aliyun.com#g' /etc/apk/repositories \
+RUN sed -i "s#dl-cdn.alpinelinux.org#${APK_MIRROR}#g" /etc/apk/repositories \
   && apk add --no-cache \
     curl \
     bash \

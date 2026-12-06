@@ -91,14 +91,17 @@ docker build -f Dockerfile.allinone -t yourname/afilmory:latest .
 多架构构建与自动发布见 [`.github/workflows/allinone-image.yml`](./.github/workflows/allinone-image.yml)，
 需要在仓库 Secrets 中配置 `DOCKERHUB_USERNAME` 与 `DOCKERHUB_TOKEN`。
 
-国内网络构建时可指定基础镜像与 npm 源加速（s6-overlay 已内置于 `vendor/s6/`，无需外网下载）：
+国内网络构建时可指定基础镜像、apk 源与 npm 源加速（s6-overlay 已内置于 `vendor/s6/`，无需外网下载）：
 
 ```bash
 docker build -f Dockerfile.allinone \
   --build-arg BASE_IMAGE=docker.1ms.run/library/node:26-alpine \
+  --build-arg APK_MIRROR=mirrors.aliyun.com \
   --build-arg NPM_REGISTRY=https://registry.npmmirror.com \
   -t yourname/afilmory:latest .
 ```
+
+三个参数都有默认值（官方源），GitHub Actions 中无需传参即可正常构建。
 
 ---
 

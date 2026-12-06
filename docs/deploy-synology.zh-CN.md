@@ -148,6 +148,21 @@ Afilmory 会读取 `X-Forwarded-Host` 和 `X-Forwarded-Proto` 请求头来自动
 **Q4：如何查看容器日志？**
 Container Manager → 容器 → 选中 afilmory → 日志。
 
+**Q5：忘记管理员密码了怎么办？**
+无需删数据，可直接用容器内置的重置命令改密码。在 Container Manager 中打开该容器的「终端机」，执行：
+
+```bash
+export CONFIG_ENCRYPTION_KEY="$(cat /data/secret/config-encryption-key)"
+export DATABASE_URL="postgresql://afilmory:$(cat /data/secret/pg-password)@127.0.0.1:5432/afilmory"
+export REDIS_URL="redis://127.0.0.1:6379/0"
+node /app/dist/main.js --reset-superadmin-password \
+  --email you@example.com \
+  --password 你的新密码（至少8位）
+```
+
+**Q6：想改管理员邮箱或密码？**
+管理员账号只在首次启动时创建，之后修改环境变量不会覆盖已有账号。改邮箱/密码请用上面的 Q5 命令；或删除 `/data` 重新初始化（会清空全部数据）。
+
 ---
 
 ## 许可证
