@@ -1,6 +1,11 @@
 #!/command/with-contenv sh
 set -e
 
+# s6-overlay v3 执行 run 脚本时 cwd 是服务的 servicedir
+# (/run/s6-rc:.../servicedirs/core)，不是镜像的 WORKDIR。
+# 不显式 cd 的话 ./dist/main.js 会被解析到那个临时目录里 → MODULE_NOT_FOUND。
+cd /app
+
 source /data/secret/env
 
 MINIO_BUCKET="${AFILMORY_MINIO_BUCKET:-photos}"
@@ -44,7 +49,7 @@ export AFILMORY_MINIO_SECRET_KEY="${MINIO_ROOT_PASSWORD}"
 export AFILMORY_MINIO_REGION="us-east-1"
 
 echo "[core] Running database migrations..."
-node ./dist/main.js db:migrate
+node /app/dist/main.js db:migrate
 
 echo "[core] Starting Afilmory..."
-exec node ./dist/main.js
+exec node /app/dist/main.js
