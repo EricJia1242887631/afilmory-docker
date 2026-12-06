@@ -1,5 +1,13 @@
 name: Build & Publish all-in-one image
 
+# 发布模型
+#   push main   -> edge  + sha-xxxxxxx        （尝鲜，latest 不动）
+#   push tag v* -> {版本} + {上游基线} + latest + sha-xxxxxxx  （稳定版）
+#   schedule    -> edge                       （每周跟随上游重建）
+#
+# 版本号格式：v{上游 package.json version}-{日期}，例如 v0.1.0-2026.12.06
+#   同一天再发一次 -> v0.1.0-2026.12.06.2
+
 on:
   push:
     branches:
@@ -8,14 +16,14 @@ on:
       - 'v*'
   workflow_dispatch:
   schedule:
-    # 每周日 04:00 (UTC) 自动重建，可选：跟随上游更新
     - cron: '0 4 * * 0'
 
 env:
-  IMAGE_NAME: squarerootoft/afilmory
+  DOCKERHUB_IMAGE: squarerootoft/afilmory
+  GHCR_IMAGE: ghcr.io/ericjia1242887631/afilmory
 
 jobs:
-  # 分别在各平台原生 runner 上构建并推送按 digest 区分的镜像（比 QEMU 模拟快数倍）
+  # 两个平台在各自原生 runner 上构建，推送到 Docker Hub 的临时 digest
   build:
     strategy:
       fail-fast: false
@@ -48,7 +56,16 @@ jobs:
           context: .
           file: ./Dockerfile.allinone
           platforms: ${{ matrix.platform }}
-          outputs: type=image,name=${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
+          labels: |
+            org.opencontainers.image.title=Afilmory all-in-one
+            org.opencontainers.image.description=Self-hosted photo gallery: Afilmory + PostgreSQL + Redis + MinIO in a single image
+            org.opencontainers.image.version=${{ github.ref_name }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.url=https://hub.docker.com/r/squarerootoft/afilmory
+            org.opencontainers.image.documentation=${{ github.server_url }}/${{ github.repository }}/blob/main/docs/deploy-synology.zh-CN.md
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+          outputs: type=image,name=${{ env.DOCKERHUB_IMAGE }},push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
 
@@ -66,10 +83,13 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # 合并两个平台的镜像为多架构 manifest，并打上 latest / 版本号标签
+  # 合并多架构 manifest，打标签并同步到 Docker Hub + ghcr.io
   merge:
     runs-on: ubuntu-latest
     needs: [build]
+    permissions:
+      contents: write
+      packages: write
     steps:
       - name: Download digests
         uses: actions/download-artifact@v4
@@ -79,7 +99,9 @@ jobs:
           merge-multiple: true
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/build-push-action@v6
+        with:
+          context: .
 
       - name: Login to Docker Hub
         uses: docker/login-action@v3
@@ -87,22 +109,121 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Docker metadata
-        id: meta
-        uses: docker/metadata-action@v5
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
         with:
-          images: ${{ env.IMAGE_NAME }}
-          tags: |
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/heads/main') }}
-            type=ref,event=tag
-            type=sha,format=short
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Create manifest list and push
+      - name: Compute tags
+        id: tags
+        run: |
+          set -euo pipefail
+          SHORT="${GITHUB_SHA::7}"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            FULL="${GITHUB_REF_NAME#v}"      # 0.1.0-2026.12.06
+            BASE="${FULL%%-*}"               # 0.1.0
+            PRIMARY="${FULL}"
+            {
+              echo "tags<<__EOF__"
+              echo "${FULL}"
+              echo "${BASE}"
+              echo "latest"
+              echo "sha-${SHORT}"
+              echo "__EOF__"
+            } >> "$GITHUB_OUTPUT"
+            echo "is_release=true" >> "$GITHUB_OUTPUT"
+          else
+            PRIMARY="edge"
+            {
+              echo "tags<<__EOF__"
+              echo "edge"
+              echo "sha-${SHORT}"
+              echo "__EOF__"
+            } >> "$GITHUB_OUTPUT"
+            echo "is_release=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "primary=${PRIMARY}" >> "$GITHUB_OUTPUT"
+          echo "主标签: ${PRIMARY}"
+
+      - name: Publish to Docker Hub
         working-directory: /tmp/digests
         run: |
-          docker buildx imagetools create \
-            $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
-            $(printf '${{ env.IMAGE_NAME }}@sha256:%s ' *)
+          set -euo pipefail
+          mapfile -t TAGS <<< "${{ steps.tags.outputs.tags }}"
+          PRIMARY="${{ steps.tags.outputs.primary }}"
+          mapfile -t DIGESTS < <(ls)
+          SRC=()
+          for d in "${DIGESTS[@]}"; do SRC+=("${{ env.DOCKERHUB_IMAGE }}@sha256:$d"); done
 
-      - name: Inspect image
-        run: docker buildx imagetools inspect ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.version }}
+          echo "合并 manifest: ${SRC[*]}"
+          docker buildx imagetools create -t "${{ env.DOCKERHUB_IMAGE }}:${PRIMARY}" "${SRC[@]}"
+
+          # 同一 registry 内的其余别名，只写 manifest 不复制层
+          for t in "${TAGS[@]}"; do
+            [ -z "$t" ] && continue
+            [ "$t" = "$PRIMARY" ] && continue
+            echo "别名 -> $t"
+            docker buildx imagetools create \
+              -t "${{ env.DOCKERHUB_IMAGE }}:$t" \
+              "${{ env.DOCKERHUB_IMAGE }}:${PRIMARY}"
+          done
+
+      - name: Publish to ghcr.io
+        run: |
+          set -euo pipefail
+          mapfile -t TAGS <<< "${{ steps.tags.outputs.tags }}"
+          PRIMARY="${{ steps.tags.outputs.primary }}"
+
+          # 首次跨 registry 会复制镜像层，之后的别名都在 ghcr 内部完成
+          echo "复制到 ghcr: ${PRIMARY}"
+          docker buildx imagetools create \
+            -t "${{ env.GHCR_IMAGE }}:${PRIMARY}" \
+            "${{ env.DOCKERHUB_IMAGE }}:${PRIMARY}"
+
+          for t in "${TAGS[@]}"; do
+            [ -z "$t" ] && continue
+            [ "$t" = "$PRIMARY" ] && continue
+            echo "别名 -> ghcr:${t}"
+            docker buildx imagetools create \
+              -t "${{ env.GHCR_IMAGE }}:$t" \
+              "${{ env.GHCR_IMAGE }}:${PRIMARY}"
+          done
+
+      - name: Inspect published image
+        run: |
+          docker buildx imagetools inspect \
+            "${{ env.DOCKERHUB_IMAGE }}:${{ steps.tags.outputs.primary }}"
+
+      - name: Create GitHub Release
+        if: steps.tags.outputs.is_release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Afilmory all-in-one ${{ github.ref_name }}
+          generate_release_notes: true
+          append_body: true
+          body: |
+
+            ---
+
+            ### 镜像地址
+
+            | 仓库 | 拉取地址 |
+            |---|---|
+            | Docker Hub | `squarerootoft/afilmory:${{ steps.tags.outputs.primary }}` |
+            | Docker Hub 稳定通道 | `squarerootoft/afilmory:latest` |
+            | GitHub Packages | `ghcr.io/ericjia1242887631/afilmory:${{ steps.tags.outputs.primary }}` |
+
+            支持 `linux/amd64` 与 `linux/arm64`，群晖 x86 与 ARM 机型均可直接拉取。
+
+            ### 群晖升级方式
+
+            1. Container Manager → 映像 → 重新下载 `latest`
+            2. 停止并删除旧容器，**保留 `/data` 挂载目录**
+            3. 用相同的端口、存储卷、环境变量重新运行
+
+            数据（数据库 / 照片 / 密钥）全部在 `/data` 内，升级不会丢失。
+
+            部署文档：[docs/deploy-synology.zh-CN.md](https://github.com/EricJia1242887631/afilmory-docker/blob/main/docs/deploy-synology.zh-CN.md)

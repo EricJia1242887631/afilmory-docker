@@ -26,6 +26,23 @@
 
 ---
 
+## 镜像标签
+
+| 标签 | 说明 | 适用场景 |
+|---|---|---|
+| `latest` | 最新**稳定版**，只在发布版本时更新 | 群晖日常使用 |
+| `0.1.0-2026.12.06` | 精确版本，对应一个 GitHub Release | 需要锁定版本 |
+| `0.1.0` | 该上游基线的最新一版 | 只关注功能代 |
+| `edge` | 跟随 `main` 分支，每次提交都构建 | 尝鲜、测试 |
+
+版本号格式为 `{上游版本}-{发布日期}`，`0.1.0` 取自上游 `package.json`，完整变更见 [CHANGELOG.md](./CHANGELOG.md)。
+
+> 同时发布在 Docker Hub 与 GitHub Packages：
+> `docker pull squarerootoft/afilmory:latest`
+> `docker pull ghcr.io/ericjia1242887631/afilmory:latest`
+
+---
+
 ## 快速开始（群晖 Container Manager）
 
 ### 方式一：注册表拉取
