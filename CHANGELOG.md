@@ -22,6 +22,42 @@ v{上游版本}-{发布日期}[.{当日序号}]
 
 ---
 
+## v0.1.0-2026.12.06.4
+
+修复单租户自托管模式下前台首页被判定为「保留空间」的问题。
+
+### 修复
+
+- **前台 403「空间已被保留」**：`AFILMORY_SINGLE_TENANT=true` 时，通过 IP / 裸域名访问会回落到 `root` 租户，但 `root` 属于 `RESERVED_SLUGS`（系统保留空间），前台 `/` 与 `/share/iframe` 仍按保留空间拦截，返回 403 `tenant-restricted`，用户被迫配置域名或子域才能看到相册。现于单租户模式下放行 `root` 的前台渲染（管理后台判定不受影响），IP 直连即可访问前台
+
+### 变更
+
+- 新增 `README.dockerhub.md`，Docker Hub 页面描述由构建工作流在发布时自动同步
+- 部署文档补齐端口映射、目录映射、环境变量「必须 / 建议 / 可选 / 不要设置」四档说明与 403 排障条目
+
+---
+
+## v0.1.0-2026.12.06.3
+
+修复 HTTP 内网 IP 访问下前端所有 API 请求失败的问题。
+
+### 修复
+
+- **`crypto.randomUUID is not a function`**：`crypto.randomUUID()` 仅在安全上下文（HTTPS 或 `http://localhost`）可用，通过 `http://192.168.x.x:1841` 访问时它是 `undefined`，而 dashboard 的 `api-client` 在 `onRequest` 中直接调用它，导致**每个请求在发出前就抛 TypeError**，页面统一报 `An unexpected error occurred`。虽然登录接口实际返回 200，前端仍拿不到任何数据。改为 `randomUUID → getRandomValues → 时间戳` 三级回落
+
+---
+
+## v0.1.0-2026.12.06.2
+
+修复自托管地址的会话与跨域校验问题，至此 HTTP 直连可零配置登录。
+
+### 修复
+
+- **`BETTER_AUTH_URL` 未透传给 Node**：启动脚本未将变量导出，better-auth 在 `NODE_ENV=production` 且无 baseURL 时给会话 Cookie 加 `Secure` 前缀，浏览器在 `http://` 下直接丢弃 → 登录后仍是未登录。现在启动脚本显式透传，并在未设置时打印中文告警
+- **`403 INVALID_ORIGIN`**：better-auth 的 `validateOrigin` 对携带 Cookie 的请求强制校验来源，而 `trustedOrigins` 默认只包含 `*.afilmory.art`，IP 直连不在白名单，导致 `get-session` 被拒。现在把 `BETTER_AUTH_URL` 与 `AFILMORY_TRUSTED_ORIGINS` 归一化后并入信任列表
+
+---
+
 ## v0.1.0-2026.12.06
 
 首个公开发布版本。
