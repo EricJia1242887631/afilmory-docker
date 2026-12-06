@@ -192,16 +192,6 @@ jobs:
           docker buildx imagetools inspect \
             "${{ env.DOCKERHUB_IMAGE }}:${{ steps.tags.outputs.primary }}"
 
-      - name: Sync Docker Hub description
-        if: steps.tags.outputs.is_release == 'true'
-        uses: peter-evans/dockerhub-description@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-          repository: ${{ env.DOCKERHUB_IMAGE }}
-          short-description: 'Afilmory 全合一镜像：相册 + PostgreSQL + Redis + MinIO，一个容器跑起来'
-          readme-filepath: ./README.dockerhub.md
-
       - name: Create GitHub Release
         if: steps.tags.outputs.is_release == 'true'
         uses: softprops/action-gh-release@v2
@@ -233,3 +223,39 @@ jobs:
             数据（数据库 / 照片 / 密钥）全部在 `/data` 内，升级不会丢失。
 
             部署文档：[docs/deploy-synology.zh-CN.md](https://github.com/EricJia1242887631/afilmory-docker/blob/main/docs/deploy-synology.zh-CN.md)
+
+      # 放在 Release 之后，且失败不阻断发布：描述同步只是文档动作，不该让镜像发布变红
+      - name: Sync Docker Hub description
+        if: steps.tags.outputs.is_release == 'true'
+        continue-on-error: true
+        env:
+          DH_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DH_PASS: ${{ secrets.DOCKERHUB_TOKEN }}
+          DH_REPO: afilmory
+          SHORT_DESC: 'Afilmory 全合一镜像：相册 + PostgreSQL + Redis + MinIO，一个容器跑起来'
+        run: |
+          set -uo pipefail
+          TOKEN=$(curl -sS -X POST https://hub.docker.com/v2/users/login \
+            -H 'Content-Type: application/json' \
+            -d "{\"username\":\"${DH_USER}\",\"password\":\"${DH_PASS}\"}" | jq -r '.token // empty')
+          if [ -z "${TOKEN}" ]; then
+            echo "::warning::Docker Hub 登录失败（检查 DOCKERHUB_TOKEN 是否为可写 PAT）"
+            exit 0
+          fi
+
+          jq -Rs --arg d "${SHORT_DESC}" '{full_description: ., description: $d}' \
+            README.dockerhub.md > /tmp/dh-body.json
+
+          CODE=$(curl -sS -o /tmp/dh-resp.json -w '%{http_code}' -X PATCH \
+            "https://hub.docker.com/v2/repositories/${DH_USER}/${DH_REPO}/" \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H 'Content-Type: application/json' \
+            --data @/tmp/dh-body.json)
+
+          echo "PATCH /repositories/${DH_USER}/${DH_REPO}/ -> HTTP ${CODE}"
+          jq -r '.message // empty' /tmp/dh-resp.json 2>/dev/null || true
+          if [ "${CODE}" != "200" ]; then
+            echo "::warning::Docker Hub 描述同步失败，HTTP ${CODE}（镜像已发布，不影响拉取）"
+            exit 0
+          fi
+          echo "Docker Hub 描述已更新"
