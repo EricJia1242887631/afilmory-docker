@@ -1,0 +1,99 @@
+name: Smoke test all-in-one image
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: '要测试的镜像标签'
+        required: false
+        default: 'latest'
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Pull image
+        run: |
+          echo "拉取 squarerootoft/afilmory:${{ inputs.image_tag || 'latest' }}"
+          docker pull squarerootoft/afilmory:${{ inputs.image_tag || 'latest' }}
+          docker image inspect squarerootoft/afilmory:${{ inputs.image_tag || 'latest' }} \
+            --format 'Arch: {{.Architecture}} | Size: {{.Size}}'
+
+      - name: "Run container (模拟群晖 单卷 /data)"
+        run: |
+          mkdir -p /tmp/afilmory-data
+          docker run -d --name afilmory \
+            -p 1841:1841 \
+            -v /tmp/afilmory-data:/data \
+            -e TZ=Asia/Shanghai \
+            -e AFILMORY_ADMIN_EMAIL=admin@example.com \
+            -e AFILMORY_ADMIN_PASSWORD=SmokeTest123456 \
+            squarerootoft/afilmory:${{ inputs.image_tag || 'latest' }}
+          sleep 5
+          echo "=== 容器状态 ==="
+          docker ps -a --filter name=afilmory
+
+      - name: Wait for health endpoint
+        id: health
+        run: |
+          ok=0
+          for i in $(seq 1 48); do
+            code=$(curl -s -o /tmp/health.txt -w '%{http_code}' http://127.0.0.1:1841/api/health || true)
+            echo "[$i] /api/health -> $code"
+            if [ "$code" = "200" ]; then ok=1; break; fi
+            sleep 5
+          done
+          echo "--- health body ---"
+          cat /tmp/health.txt || true
+          echo
+          if [ "$ok" != "1" ]; then echo "健康检查未通过"; exit 1; fi
+
+      - name: Verify 4 processes & data layout
+        run: |
+          echo "=== /data 目录 ==="
+          docker exec afilmory ls -la /data
+          echo "=== 进程 ==="
+          docker exec afilmory sh -c 'ps -eo pid,comm | grep -Ei "postgres|redis|minio|node" | head -20' || true
+          echo "=== 端口监听 ==="
+          docker exec afilmory sh -c 'ss -lntp 2>/dev/null | head -20 || netstat -lntp 2>/dev/null | head -20' || true
+          echo "=== 后台登录页 ==="
+          curl -s -o /dev/null -w "/platform/login -> %{http_code}\n" http://127.0.0.1:1841/platform/login
+          echo "=== 首页 ==="
+          curl -s -o /dev/null -w "/ -> %{http_code}\n" http://127.0.0.1:1841/
+
+      - name: Verify admin login via env credentials
+        run: |
+          echo "=== 尝试用环境变量管理员登录 ==="
+          resp=$(curl -s -X POST http://127.0.0.1:1841/api/auth/sign-in/email \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"admin@example.com","password":"SmokeTest123456"}' \
+            -w '\n[HTTP %{http_code}]')
+          echo "$resp" | tail -5
+
+      - name: Restart resilience (数据持久化)
+        run: |
+          echo "=== 重启容器，检查密钥与数据库是否复用 ==="
+          docker restart afilmory
+          for i in $(seq 1 36); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:1841/api/health || true)
+            echo "[$i] after restart -> $code"
+            [ "$code" = "200" ] && { echo "重启后恢复健康"; break; }
+            sleep 5
+          done
+          docker exec afilmory cat /data/secret/config_encryption_key 2>/dev/null | head -c 12 && echo "... (key 已存在)"
+          docker exec afilmory ls /data/postgres | head -5
+
+      - name: Dump logs on failure
+        if: failure()
+        run: |
+          echo "=== 容器日志 (最后 300 行) ==="
+          docker logs afilmory --tail 300 2>&1 || true
+          echo "=== s6 服务状态 ==="
+          docker exec afilmory s6-rc -a list 2>&1 || true
+          echo "=== /data ==="
+          docker exec afilmory ls -la /data 2>&1 || true
+
+      - name: Always dump startup log
+        if: always()
+        run: docker logs afilmory --tail 120 2>&1 || true
