@@ -17,11 +17,15 @@
 |---|---|---|
 | `AFILMORY_ADMIN_EMAIL` | 是 | 管理员登录邮箱 |
 | `AFILMORY_ADMIN_PASSWORD` | 是 | 管理员登录密码（至少 8 位） |
+| `BETTER_AUTH_URL` | **是** | 你的实际访问地址，如 `http://192.168.1.3:1841`，**不要以 `/` 结尾** |
 | `AFILMORY_ADMIN_USERNAME` | 否 | 管理员用户名，默认 `root` |
 | `TZ` | 否 | 时区，建议 `Asia/Shanghai` |
 | `AFILMORY_MINIO_BUCKET` | 否 | MinIO 存储桶名，默认 `photos` |
 
 > 管理员账号只在**首次启动**时创建。之后修改环境变量不会覆盖已有账号，请务必在首次启动前填好邮箱和密码。
+>
+> **`BETTER_AUTH_URL` 务必填写**：通过 HTTP（非 HTTPS）访问时，如果不设置，登录成功后会话
+> Cookie 会被标记为 Secure，浏览器不会保存，表现为“输对了账号密码却还是登录不上”。
 
 ---
 
@@ -67,6 +71,7 @@
 |---|---|
 | `AFILMORY_ADMIN_EMAIL` | 你的邮箱，如 `admin@example.com` |
 | `AFILMORY_ADMIN_PASSWORD` | 你的密码，至少 8 位 |
+| `BETTER_AUTH_URL` | 你的实际访问地址，如 `http://192.168.1.3:1841` |
 | `TZ` | `Asia/Shanghai` |
 
 5. 点击 **完成**，容器开始启动。
@@ -87,6 +92,7 @@ services:
     environment:
       - AFILMORY_ADMIN_EMAIL=admin@example.com
       - AFILMORY_ADMIN_PASSWORD=your-password-here
+      - BETTER_AUTH_URL=http://192.168.1.3:1841  # 改成你的实际访问地址
       - TZ=Asia/Shanghai
     restart: unless-stopped
 ```
@@ -155,6 +161,12 @@ Afilmory 会读取 `X-Forwarded-Host` 和 `X-Forwarded-Proto` 请求头来自动
 管理员账号仅在首次启动时创建。若首次启动时未设置 `AFILMORY_ADMIN_EMAIL`/`AFILMORY_ADMIN_PASSWORD`，系统会使用默认账号并生成随机密码（可在容器日志中查看）。如需重新初始化，请删除 `/data` 文件夹后重建容器（会清空所有数据）。
 
 > 请务必使用 `/platform/login` 登录，而不是 `/platform/root-login`（后者是平台多租户模式下的 root 子域入口，IP 直连时会被重定向）。
+
+**Q2.5：账号密码都填对了，登录后却还是回到登录页（无法登录）？**
+几乎都是因为没设置 `BETTER_AUTH_URL`。通过 HTTP 访问时，系统会把登录会话 Cookie 标记为
+Secure，浏览器在 `http://` 下不会保存它，于是“登录成功但会话没留下”。解决：给容器新增环境变量
+`BETTER_AUTH_URL`，值就是你浏览器地址栏里的地址（如 `http://192.168.1.3:1841`，不要带末尾 `/`），
+然后重启容器。设置后日志里会打印 `[core] BETTER_AUTH_URL=...`。
 
 **Q3：照片上传失败？**
 检查 `/data` 文件夹是否有足够空间，且容器对该文件夹有写入权限。

@@ -55,6 +55,7 @@
 5. 环境变量：
    - `AFILMORY_ADMIN_EMAIL` = 你的邮箱
    - `AFILMORY_ADMIN_PASSWORD` = 你的密码（≥ 8 位）
+   - `BETTER_AUTH_URL` = `http://NAS的IP:1841`（你的实际访问地址）
    - `TZ` = `Asia/Shanghai`
 6. 启动后打开 `http://NAS的IP:1841/platform/login` 登录
 
@@ -71,10 +72,15 @@
 | `AFILMORY_ADMIN_EMAIL` | 是 | `root@local.host` | 管理员登录邮箱，首次启动时创建 |
 | `AFILMORY_ADMIN_PASSWORD` | 是 | 随机生成（见日志） | 管理员密码，至少 8 位 |
 | `AFILMORY_ADMIN_USERNAME` | 否 | `root` | 管理员用户名 |
+| `BETTER_AUTH_URL` | **是** | 无 | 你的实际访问地址，如 `http://192.168.1.3:1841`，**不要以 `/` 结尾** |
 | `AFILMORY_MINIO_BUCKET` | 否 | `photos` | 内置 MinIO 的存储桶名 |
 | `TZ` | 否 | `UTC` | 时区，建议 `Asia/Shanghai` |
 
 > 管理员账号只在**首次启动**时创建。设置之后修改环境变量不会改变已有账号密码。
+>
+> **`BETTER_AUTH_URL` 务必填写**：通过 HTTP（非 HTTPS）访问时，如果不设置，登录成功后会话
+> Cookie 会被标记为 Secure，浏览器不会保存，表现为“输对了账号密码却还是登录不上”。
+> 填成你浏览器里访问的那个地址即可（IP 或域名 + 端口）。
 
 ---
 

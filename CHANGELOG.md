@@ -34,6 +34,7 @@ v{上游版本}-{发布日期}[.{当日序号}]
 - **s6-overlay 进程管理**：四个服务按依赖顺序启动（数据库 → 缓存 → 对象存储 → 主程序），任一进程退出自动重启
 - **单卷持久化**：所有数据集中在 `/data`，内含 `postgres/` `redis/` `minio/` `secret/` 四个子目录
 - **免配置文件**：管理员账号通过 `AFILMORY_ADMIN_EMAIL` / `AFILMORY_ADMIN_PASSWORD` 环境变量预设，无需编辑 `config.json`
+- **登录会话地址**：新增 `BETTER_AUTH_URL` 环境变量，指定访问地址后登录会话 Cookie 才能正确保存（HTTP 直连时尤其必需）
 - **密钥自动生成**：`CONFIG_ENCRYPTION_KEY`、PostgreSQL 密码、MinIO 密码首次启动随机生成并持久化到 `/data/secret`，重启复用
 - **单租户模式**：新增 `AFILMORY_SINGLE_TENANT`，IP 或裸域名直连时自动回落到 root 租户，无需配置子域名
 - **内置照片存储**：默认使用镜像内的 MinIO，照片落在 NAS 本地；同时保留 S3 / OSS / COS / B2 / GitHub 等外部存储选项
@@ -44,6 +45,7 @@ v{上游版本}-{发布日期}[.{当日序号}]
 
 - **postgres 无法启动**：`/run` 为 tmpfs，容器每次启动都是空的；Alpine 版 postgres 的 unix socket 目录在编译期固定为 `/run/postgresql`，缺目录会导致 `FATAL: could not create lock file`，postgres 无限重启。修复方式是在启动脚本中预先创建该目录并授权
 - **core 无法启动**：s6-overlay v3 执行 service 的 `run` 脚本时工作目录是服务的 servicedir，而非镜像的 `WORKDIR`，导致 `node ./dist/main.js` 被解析到 `/run/s6-rc:.../servicedirs/core/dist/main.js` 并报 `MODULE_NOT_FOUND`。修复方式是显式 `cd /app` 并改用绝对路径
+- **登录后仍无法登录（HTTP 直连）**：better-auth 在 `NODE_ENV=production` 且未设置 `baseURL` 时，会把会话 Cookie 标记为 Secure，浏览器在 `http://` 下不保存 → 表现为“输对了账号密码却登录不上”。修复：通过 `BETTER_AUTH_URL` 指定访问地址（`http://IP:1841`），并在启动脚本中给出明确告警提示
 
 ### 已知限制
 
