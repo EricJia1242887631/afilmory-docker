@@ -1,0 +1,57 @@
+name: Sync Docker Hub description
+
+# 只做一件事：把 README.dockerhub.md 推到 Docker Hub 仓库首页。
+# 图片发布流程里已内置同名步骤，这里是"随时手动补跑"的入口，
+# 不需要重新构建镜像（构建一次要 7 分钟）。
+
+on:
+  workflow_dispatch:
+
+env:
+  DH_REPO: afilmory
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Push README to Docker Hub
+        env:
+          DH_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DH_PASS: ${{ secrets.DOCKERHUB_TOKEN }}
+          SHORT_DESC: 'Afilmory 全合一镜像：相册 + PostgreSQL + Redis + MinIO，一个容器跑起来'
+        run: |
+          set -uo pipefail
+
+          TOKEN=$(curl -sS -X POST https://hub.docker.com/v2/users/login \
+            -H 'Content-Type: application/json' \
+            -d "{\"username\":\"${DH_USER}\",\"password\":\"${DH_PASS}\"}" | jq -r '.token // empty')
+          if [ -z "${TOKEN}" ]; then
+            echo "::error::Docker Hub 登录失败：DOCKERHUB_TOKEN 需要是可写的 Personal Access Token"
+            exit 1
+          fi
+          echo "登录成功，token 长度 ${#TOKEN}"
+
+          jq -Rs --arg d "${SHORT_DESC}" '{full_description: ., description: $d}' \
+            README.dockerhub.md > /tmp/dh-body.json
+          echo "README 体积: $(wc -c < README.dockerhub.md) 字节"
+
+          CODE=$(curl -sS -o /tmp/dh-resp.json -w '%{http_code}' -X PATCH \
+            "https://hub.docker.com/v2/repositories/${DH_USER}/${DH_REPO}/" \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H 'Content-Type: application/json' \
+            --data @/tmp/dh-body.json)
+
+          echo "PATCH /repositories/${DH_USER}/${DH_REPO}/ -> HTTP ${CODE}"
+          jq -r '.message // empty' /tmp/dh-resp.json 2>/dev/null || true
+
+          if [ "${CODE}" != "200" ]; then
+            echo "::error::Docker Hub 描述同步失败，HTTP ${CODE}"
+            exit 1
+          fi
+
+          echo "验证结果："
+          curl -sS "https://hub.docker.com/v2/repositories/${DH_USER}/${DH_REPO}/" \
+            | jq -r '"  短描述: " + (.description // "(空)"), "  长描述长度: " + ((.full_description // "") | length | tostring)'
