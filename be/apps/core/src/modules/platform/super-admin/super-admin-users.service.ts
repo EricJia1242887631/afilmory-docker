@@ -14,7 +14,7 @@ import {
 import { DbAccessor } from '@core/database/database.provider'
 import { BizException, ErrorCode } from '@core/errors'
 import type { SQL } from 'drizzle-orm'
-import { and, count, desc, eq, ilike, isNotNull, isNull, max, or, sql } from 'drizzle-orm'
+import { and, count, desc, eq, getTableName, ilike, isNotNull, isNull, max, or, sql } from 'drizzle-orm'
 import { injectable } from 'tsyringe'
 
 import type { ListUsersQueryDto } from './super-admin.dto'
@@ -69,6 +69,11 @@ export class SuperAdminUsersService {
     const db = this.dbAccessor.get()
     const conditions: SQL[] = []
 
+    // 关联子查询里的外层列必须写全限定名。drizzle 把 select 列表中的列渲染成裸 `"id"`，
+    // 一旦子查询里也出现 id（tenant_membership.id / apns_device.id 等），PostgreSQL 会抛
+    // 42702 column reference "id" is ambiguous，整个用户列表接口 500。
+    const outerUserId: SQL = sql.raw(`"${getTableName(authUsers)}"."${authUsers.id.name}"`)
+
     if (query.search) {
       const pattern = `%${query.search}%`
       conditions.push(
@@ -90,10 +95,10 @@ export class SuperAdminUsersService {
       conditions.push(eq(authUsers.emailVerified, query.emailVerified))
     if (query.hasMobileDevice !== undefined) {
       const mobileExists = sql`(
-        exists(select 1 from ${apnsDevices} d where d.user_id = ${authUsers.id})
+        exists(select 1 from ${apnsDevices} d where d.user_id = ${outerUserId})
         or exists(
           select 1 from ${platformActivityEvents} a
-          where a.user_id = ${authUsers.id} and a.surface = 'mobile'
+          where a.user_id = ${outerUserId} and a.surface = 'mobile'
         )
       )`
       conditions.push(query.hasMobileDevice ? mobileExists : sql`not (${mobileExists})`)
@@ -102,17 +107,17 @@ export class SuperAdminUsersService {
     const paidOwnerExists = sql`exists(
       select 1 from ${tenantMemberships} m
       join ${tenants} t on t.id = m.tenant_id
-      where m.user_id = ${authUsers.id} and m.status = 'active' and m.role = 'owner' and t.plan_id <> 'free'
+      where m.user_id = ${outerUserId} and m.status = 'active' and m.role = 'owner' and t.plan_id <> 'free'
     )`
     const freeOwnerExists = sql`exists(
       select 1 from ${tenantMemberships} m
       join ${tenants} t on t.id = m.tenant_id
-      where m.user_id = ${authUsers.id} and m.status = 'active' and m.role = 'owner' and t.plan_id = 'free'
+      where m.user_id = ${outerUserId} and m.status = 'active' and m.role = 'owner' and t.plan_id = 'free'
     )`
     const paidMemberExists = sql`exists(
       select 1 from ${tenantMemberships} m
       join ${tenants} t on t.id = m.tenant_id
-      where m.user_id = ${authUsers.id} and m.status = 'active' and m.role <> 'owner' and t.plan_id <> 'free'
+      where m.user_id = ${outerUserId} and m.status = 'active' and m.role <> 'owner' and t.plan_id <> 'free'
     )`
 
     if (query.commercialStatus === 'none')
@@ -159,28 +164,28 @@ export class SuperAdminUsersService {
           lastSignedInAt: authUsers.lastSignedInAt,
           lastActiveAt: authUsers.lastActiveAt,
           lastActiveSurface: authUsers.lastActiveSurface,
-          membershipCount: sql<number>`(select count(*)::int from ${tenantMemberships} m where m.user_id = ${authUsers.id} and m.status = 'active')`,
-          ownedFreeCount: sql<number>`(select count(*)::int from ${tenantMemberships} m join ${tenants} t on t.id = m.tenant_id where m.user_id = ${authUsers.id} and m.status = 'active' and m.role = 'owner' and t.plan_id = 'free')`,
-          ownedPaidCount: sql<number>`(select count(*)::int from ${tenantMemberships} m join ${tenants} t on t.id = m.tenant_id where m.user_id = ${authUsers.id} and m.status = 'active' and m.role = 'owner' and t.plan_id <> 'free')`,
-          paidMemberCount: sql<number>`(select count(*)::int from ${tenantMemberships} m join ${tenants} t on t.id = m.tenant_id where m.user_id = ${authUsers.id} and m.status = 'active' and m.role <> 'owner' and t.plan_id <> 'free')`,
-          mobileDeviceCount: sql<number>`(select count(*)::int from ${apnsDevices} d where d.user_id = ${authUsers.id})`,
+          membershipCount: sql<number>`(select count(*)::int from ${tenantMemberships} m where m.user_id = ${outerUserId} and m.status = 'active')`,
+          ownedFreeCount: sql<number>`(select count(*)::int from ${tenantMemberships} m join ${tenants} t on t.id = m.tenant_id where m.user_id = ${outerUserId} and m.status = 'active' and m.role = 'owner' and t.plan_id = 'free')`,
+          ownedPaidCount: sql<number>`(select count(*)::int from ${tenantMemberships} m join ${tenants} t on t.id = m.tenant_id where m.user_id = ${outerUserId} and m.status = 'active' and m.role = 'owner' and t.plan_id <> 'free')`,
+          paidMemberCount: sql<number>`(select count(*)::int from ${tenantMemberships} m join ${tenants} t on t.id = m.tenant_id where m.user_id = ${outerUserId} and m.status = 'active' and m.role <> 'owner' and t.plan_id <> 'free')`,
+          mobileDeviceCount: sql<number>`(select count(*)::int from ${apnsDevices} d where d.user_id = ${outerUserId})`,
           mobileLastSeenAt: sql<string | null>`(
             select max(seen_at) from (
-              select max(d.last_seen_at) as seen_at from ${apnsDevices} d where d.user_id = ${authUsers.id}
+              select max(d.last_seen_at) as seen_at from ${apnsDevices} d where d.user_id = ${outerUserId}
               union all
               select max(a.occurred_at) as seen_at from ${platformActivityEvents} a
-              where a.user_id = ${authUsers.id} and a.surface = 'mobile'
+              where a.user_id = ${outerUserId} and a.surface = 'mobile'
             ) mobile_presence
           )`,
           latestAppVersion: sql<string | null>`coalesce(
             (
               select a.app_version from ${platformActivityEvents} a
-              where a.user_id = ${authUsers.id} and a.surface = 'mobile' and a.app_version is not null
+              where a.user_id = ${outerUserId} and a.surface = 'mobile' and a.app_version is not null
               order by a.occurred_at desc limit 1
             ),
             (
               select d.app_version from ${apnsDevices} d
-              where d.user_id = ${authUsers.id} and d.app_version is not null
+              where d.user_id = ${outerUserId} and d.app_version is not null
               order by d.last_seen_at desc limit 1
             )
           )`,
