@@ -185,11 +185,35 @@ export class AuthProvider implements OnModuleInit {
     }
 
     const settings = await this.systemSettings.getSettings()
+
+    // 自托管场景（IP 直连、反代域名）下，实际访问地址并不在 baseDomain 之下。
+    // better-auth 的 origin 校验会把这类请求判为 INVALID_ORIGIN（403），
+    // 表现为「密码正确但登录后仍是未登录」。
+    // 这里把显式声明的访问地址并入信任列表。
+    const declaredOrigins = [
+      process.env.BETTER_AUTH_URL,
+      ...(process.env.AFILMORY_TRUSTED_ORIGINS ?? '').split(','),
+    ]
+      .map((value) => {
+        const raw = value?.trim()
+        if (!raw) {
+          return ''
+        }
+        try {
+          return new URL(raw).origin
+        }
+        catch {
+          return raw.replace(/\/+$/, '')
+        }
+      })
+      .filter(origin => origin.length > 0)
+
     return [
       `https://*.${settings.baseDomain}`,
       `http://*.${settings.baseDomain}`,
       `https://${settings.baseDomain}`,
       `http://${settings.baseDomain}`,
+      ...new Set(declaredOrigins),
       ...mobileOrigins,
     ]
   }
