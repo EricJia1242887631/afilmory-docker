@@ -22,6 +22,22 @@ v{上游版本}-{发布日期}[.{当日序号}]
 
 ---
 
+## v0.1.0-2026.12.06.5
+
+文档收尾与发布流程修复：镜像内容与 `.4` 一致，重点是让 Docker Hub 页面能自动带上群晖部署说明。
+
+### 修复
+
+- **Docker Hub 描述同步失败**：原用 `peter-evans/dockerhub-description` 并传入 `squarerootoft/afilmory` 全名，该动作会把 `repository` 直接拼进 API 路径，变成 `/repositories/squarerootoft/squarerootoft/afilmory/` 而返回非 200，导致整个 `merge` job 变红、连带跳过 GitHub Release。改为直接用 Docker Hub REST API（`POST /v2/users/login` 取 JWT → `PATCH /v2/repositories/{user}/{repo}/`），打印 HTTP 状态码与错误消息，并设为 `continue-on-error`
+- **发布顺序**：`Create GitHub Release` 提前到描述同步之前，文档动作即使失败也不影响版本发布
+- **补建 `v0.1.0-2026.12.06.5` 的 GitHub Release**（原流程被上一条问题跳过）
+
+### 新增
+
+- `.github/workflows/dockerhub-description.yml`：手动触发的描述同步入口，改文档后无需重新构建镜像即可刷新 Docker Hub 首页
+
+---
+
 ## v0.1.0-2026.12.06.4
 
 修复单租户自托管模式下前台首页被判定为「保留空间」的问题。
