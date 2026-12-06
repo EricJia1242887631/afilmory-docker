@@ -33,8 +33,8 @@
 |---|---|---|
 | `latest` | 最新稳定版，只在发布新版本时更新 | **日常使用选这个** |
 | `0.1.0-2026.12.06` | 精确版本，对应一个 [Release](https://github.com/EricJia1242887631/afilmory-docker/releases) | 想锁定版本、不随意变动 |
-| `0.1.0` | 该上游基线的最新一版 | 只关心功能代 |
-| `edge` | 跟随开发分支，每次提交都构建 | 尝鲜、测试，不建议长期运行 |
+
+镜像只维护这两个标签，不会有 `edge`、`sha-xxxxxxx` 之类的临时标签干扰选择。
 
 同一个镜像同时发布在 Docker Hub 和 GitHub Packages（`ghcr.io/ericjia1242887631/afilmory`），两者内容一致，拉不动其中一个时可换另一个。
 

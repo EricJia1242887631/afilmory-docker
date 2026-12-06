@@ -1,22 +1,22 @@
 name: Build & Publish all-in-one image
 
-# 发布模型
-#   push main   -> edge  + sha-xxxxxxx        （尝鲜，latest 不动）
-#   push tag v* -> {版本} + {上游基线} + latest + sha-xxxxxxx  （稳定版）
-#   schedule    -> edge                       （每周跟随上游重建）
+# 发布模型（只产出两个标签，保持 Docker Hub 页面干净）
+#   push tag v*  ->  {版本}  +  latest   ，并自动创建 GitHub Release
+#   workflow_dispatch -> 你指定的单个标签（仅调试用，用完可手动删除）
 #
+# 推送到 main 不再构建镜像，因此不会产生 edge / sha-xxxxxxx 之类的临时标签。
 # 版本号格式：v{上游 package.json version}-{日期}，例如 v0.1.0-2026.12.06
-#   同一天再发一次 -> v0.1.0-2026.12.06.2
 
 on:
   push:
-    branches:
-      - main
     tags:
       - 'v*'
   workflow_dispatch:
-  schedule:
-    - cron: '0 4 * * 0'
+    inputs:
+      custom_tag:
+        description: '要推送的单个标签（仅调试用；正式发布请打 tag）'
+        required: true
+        default: 'edge'
 
 env:
   DOCKERHUB_IMAGE: squarerootoft/afilmory
@@ -116,28 +116,26 @@ jobs:
 
       - name: Compute tags
         id: tags
+        env:
+          INPUT_TAG: ${{ inputs.custom_tag }}
         run: |
           set -euo pipefail
-          SHORT="${GITHUB_SHA::7}"
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            FULL="${GITHUB_REF_NAME#v}"      # 0.1.0-2026.12.06
-            BASE="${FULL%%-*}"               # 0.1.0
-            PRIMARY="${FULL}"
+            # 正式发布：版本号 + latest（仅此两个）
+            PRIMARY="${GITHUB_REF_NAME#v}"      # 0.1.0-2026.12.06
             {
               echo "tags<<__EOF__"
-              echo "${FULL}"
-              echo "${BASE}"
+              echo "${PRIMARY}"
               echo "latest"
-              echo "sha-${SHORT}"
               echo "__EOF__"
             } >> "$GITHUB_OUTPUT"
             echo "is_release=true" >> "$GITHUB_OUTPUT"
           else
-            PRIMARY="edge"
+            # 手动触发：只推用户指定的单个标签
+            PRIMARY="${INPUT_TAG}"
             {
               echo "tags<<__EOF__"
-              echo "edge"
-              echo "sha-${SHORT}"
+              echo "${PRIMARY}"
               echo "__EOF__"
             } >> "$GITHUB_OUTPUT"
             echo "is_release=false" >> "$GITHUB_OUTPUT"
