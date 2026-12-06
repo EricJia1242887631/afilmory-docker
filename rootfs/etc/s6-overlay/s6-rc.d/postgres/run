@@ -4,6 +4,13 @@ set -e
 mkdir -p /data/postgres
 chown -R postgres:postgres /data/postgres 2>/dev/null || true
 
+# /run 是 tmpfs，每次容器启动都是空的；Alpine 版 postgres 的 unix socket 目录
+# 编译期固定为 /run/postgresql，必须由 root 预先创建并授权，否则 postgres 启动即
+# FATAL: could not create lock file "/run/postgresql/.s.PGSQL.5432.lock"
+mkdir -p /run/postgresql
+chown postgres:postgres /run/postgresql
+chmod 2775 /run/postgresql
+
 # 首次初始化数据目录
 if [ ! -s /data/postgres/PG_VERSION ]; then
   echo "[postgres] Initializing data directory..."
@@ -12,4 +19,5 @@ if [ ! -s /data/postgres/PG_VERSION ]; then
 fi
 
 echo "[postgres] Starting PostgreSQL..."
-exec su postgres -c "postgres -D /data/postgres"
+exec su postgres -c "postgres -D /data/postgres -k /run/postgresql"
+
