@@ -10,6 +10,13 @@ const TENANT_MISSING_ENTRY_PATH = `${STATIC_DASHBOARD_BASENAME}/tenant-missing.h
 const TENANT_RESTRICTED_ENTRY_PATH = `${STATIC_DASHBOARD_BASENAME}/tenant-restricted.html`
 const TENANT_SUSPENDED_ENTRY_PATH = `${STATIC_DASHBOARD_BASENAME}/tenant-suspended.html`
 
+// 单租户自托管（群晖 NAS、单机 Docker 等）：AFILMORY_SINGLE_TENANT=true 时
+// root 租户就是这台机器唯一的站点，通过 IP / 裸域名直连访问。
+// 此时不应再把 root 当成"系统保留空间"拦截，否则用户被迫配置域名或子域才能看前台。
+function isSingleTenantSelfHostMode(): boolean {
+  return process.env.AFILMORY_SINGLE_TENANT === 'true'
+}
+
 export const StaticControllerUtils = {
   cloneResponseWithStatus(response: Response, status: number): Response {
     const headers = new Headers(response.headers)
@@ -27,6 +34,9 @@ export const StaticControllerUtils = {
 
     const tenantSlug = tenantContext.tenant.slug?.toLowerCase() ?? null
     if (tenantSlug === ROOT_TENANT_SLUG) {
+      if (isSingleTenantSelfHostMode()) {
+        return false
+      }
       return !!root
     }
 

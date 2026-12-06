@@ -57,4 +57,17 @@ describe('reserved tenant routing', () => {
     expect(StaticControllerUtils.isReservedTenant({ root: true })).toBe(true)
     expect(StaticControllerUtils.isReservedTenant({ root: false })).toBe(false)
   })
+
+  it('allows the root tenant to serve the public site in single-tenant self-host mode', () => {
+    getTenantContext.mockReturnValue(createTenantContext('root'))
+    vi.stubEnv('AFILMORY_SINGLE_TENANT', 'true')
+
+    try {
+      expect(StaticControllerUtils.isReservedTenant({ root: true })).toBe(false)
+      expect(StaticControllerUtils.shouldRenderTenantRestrictedPage()).toBe(false)
+    }
+    finally {
+      vi.unstubAllEnvs()
+    }
+  })
 })
