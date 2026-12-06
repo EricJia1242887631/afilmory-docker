@@ -38,10 +38,16 @@ jobs:
         id: health
         run: |
           ok=0
-          for i in $(seq 1 48); do
+          for i in $(seq 1 60); do
             code=$(curl -s -o /tmp/health.txt -w '%{http_code}' http://127.0.0.1:1841/api/health || true)
             echo "[$i] /api/health -> $code"
             if [ "$code" = "200" ]; then ok=1; break; fi
+            # 每 10 次打印一次容器内进程快照，便于早期定位
+            if [ $((i % 10)) -eq 0 ]; then
+              echo "--- 第 $i 次重试时的容器状态 ---"
+              docker ps -a --filter name=afilmory --format '{{.Status}}'
+              docker exec afilmory ps -eo pid,comm 2>&1 | head -12 || true
+            fi
             sleep 5
           done
           echo "--- health body ---"
@@ -87,12 +93,35 @@ jobs:
       - name: Dump logs on failure
         if: failure()
         run: |
-          echo "=== 容器日志 (最后 300 行) ==="
-          docker logs afilmory --tail 300 2>&1 || true
+          set +e
+          echo "=== 容器日志（已过滤 postgres 噪音）==="
+          LOG=$(docker logs afilmory --tail 400 2>&1 \
+            | grep -viE "LOG:  (starting|listening|database system)|could not create lock|\[postgres\] Starting" \
+            | tail -70)
+          echo "$LOG"
+
           echo "=== s6 服务状态 ==="
-          docker exec afilmory s6-rc -a list 2>&1 || true
-          echo "=== /data ==="
-          docker exec afilmory ls -la /data 2>&1 || true
+          docker exec afilmory ls -1 /run/service 2>&1 | head -20
+          for s in postgres redis minio core; do
+            printf "%-10s " "$s"
+            docker exec afilmory /command/s6-svstat "/run/service/$s" 2>&1 | head -1
+          done
+
+          echo "=== 进程树 ==="
+          docker exec afilmory ps -eo pid,ppid,comm 2>&1 | head -25
+
+          echo "=== 端口监听 ==="
+          docker exec afilmory netstat -lntp 2>&1 | head -15
+
+          echo "=== 容器内自检 1841 ==="
+          docker exec afilmory sh -c 'wget -qO- --timeout=3 http://127.0.0.1:1841/api/health 2>&1 | head -5' || true
+
+          echo "=== dist 产物 ==="
+          docker exec afilmory ls -la /app/dist 2>&1 | head -12
+
+          # 压缩成一条 annotation，绕过 job log CDN 下载失败的问题
+          ENC=$(echo "$LOG" | head -22 | tr '\n' '\001' | sed 's/\x01/%0A/g')
+          echo "::error title=容器启动日志::${ENC}"
 
       - name: Always dump startup log
         if: always()
