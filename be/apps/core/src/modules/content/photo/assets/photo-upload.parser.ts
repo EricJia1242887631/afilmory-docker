@@ -31,6 +31,10 @@ export class PhotoUploadParser {
     const normalizedBatchLimit = Math.max(normalizedFileSizeLimit, Math.floor(options.totalSizeLimitBytes))
     const busboy = Busboy({
       headers,
+      // busboy 默认按 latin1 解析 Content-Disposition 里的 filename。
+      // 中文文件名（UTF-8）会被逐字节误解，存成 æ¨å»ºè 之类的乱码对象名，
+      // 缩略图 URL 里也会出现 %C3%A6%C2%9D%C2%A8 这种双重编码。
+      defParamCharset: 'utf8',
       limits: {
         fileSize: normalizedFileSizeLimit,
         files: MAX_UPLOAD_FILES_PER_BATCH,
