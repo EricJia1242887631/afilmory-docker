@@ -216,6 +216,10 @@ docker build -f Dockerfile.allinone \
    与 maskable-512 全套尺寸，同时接管浏览器 favicon 与 PWA manifest
 7. 修复登录入口：前台页头/评论区的登录下拉补上「使用邮箱密码登录」，`/platform/login`
    不再因三级域名隐藏密码表单，后台「返回相册」改用原生跳转
+8. 新增「邀请制账号」：`/platform/settings/members` 生成一次性邀请链接，对方在
+   `/platform/invite/<token>` 自行设置密码；含 `workspace_invitation` 表（迁移 0030）
+9. 修复 `admin` / `member` 角色进入后台被 `/api/billing/*` 的 403 弹到 `/no-access`
+10. 修复全新安装卡在迁移 0016（同事务内使用刚新增的枚举值）
 
 ---
 
