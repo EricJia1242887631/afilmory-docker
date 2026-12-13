@@ -139,7 +139,21 @@ export function usePageRedirect() {
         && (requestedMembership.role === 'admin' || requestedMembership.role === 'owner')
     const isOnWelcomePage = pathname === WELCOME_PATH
 
+    // 上游把 superadmin 当作纯平台角色：只要不在 /superadmin 下就强制弹回设置页。
+    // 自托管/单租户部署里 root 同时是唯一相册空间的 owner，若沿用该规则，
+    // 相册后台（照片、分析、设置）会被永久锁死，无法进入。
+    // 因此仅当该超管没有任何可管理的空间时，才维持"锁在平台后台"的行为。
+    const superAdminOwnsWorkspace
+      = canManageRequestedWorkspace && Boolean(requestedWorkspace && !requestedWorkspace.isPlaceholder)
+
     if (session && isSuperAdmin) {
+      if (superAdminOwnsWorkspace) {
+        if (pathname === DEFAULT_LOGIN_PATH || isOnRootLoginPage || isOnWelcomePage) {
+          navigate(DEFAULT_AUTHENTICATED_PATH, { replace: true })
+        }
+        return
+      }
+
       if (!isOnSuperAdminPage || pathname === DEFAULT_LOGIN_PATH || isOnRootLoginPage) {
         navigate(SUPERADMIN_DEFAULT_PATH, { replace: true })
       }
