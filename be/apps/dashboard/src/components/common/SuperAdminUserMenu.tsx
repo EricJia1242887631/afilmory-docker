@@ -7,8 +7,10 @@ import {
   DropdownMenuTrigger,
 } from '@afilmory/ui'
 import { clsxm } from '@afilmory/utils'
-import { ChevronDown, LogOut } from 'lucide-react'
+import { ChevronDown, Images, LogOut } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { usePageRedirect } from '~/hooks/usePageRedirect'
 import type { BetterAuthUser } from '~/modules/auth/types'
@@ -19,6 +21,7 @@ interface SuperAdminUserMenuProps {
 
 export function SuperAdminUserMenu({ user }: SuperAdminUserMenuProps) {
   const { logout } = usePageRedirect()
+  const { t } = useTranslation()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
 
@@ -85,6 +88,12 @@ export function SuperAdminUserMenu({ user }: SuperAdminUserMenuProps) {
             <p className="text-text-tertiary text-xs">{user.email}</p>
           </div>
         </DropdownMenuLabel>
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem icon={<Images className="size-4" />}>
+          <Link to="/">{t('superadmin.nav.workspace')}</Link>
+        </DropdownMenuItem>
 
         <DropdownMenuSeparator />
 
