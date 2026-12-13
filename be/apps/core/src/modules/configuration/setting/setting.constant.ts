@@ -4,10 +4,10 @@ import {
   BUILDER_SYSTEM_CONFIG_SETTING_KEY,
   BUILDER_USER_CONFIG_SETTING_KEY,
 } from '../builder-config/builder-config.constants'
+import { normalizeSiteLogoUrl } from '../site-setting/site-logo-url'
 import type { SettingDefinition, SettingMetadata } from './setting.type'
 
 const HEX_COLOR_REGEX = /^#(?:[0-9a-f]{3}){1,2}$/i
-const UNSAFE_LOGO_URL_SCHEME_REGEX = /^(?:javascript|data):/i
 
 function createJsonStringArraySchema(options: {
   allowEmpty?: boolean
@@ -123,7 +123,8 @@ export const DEFAULT_SETTING_DEFINITIONS = {
   'site.logoUrl': {
     isSensitive: false,
     // 空字符串表示「使用默认图标」；上传产物是 /site-assets/... 相对路径，
-    // 也允许手填 https 外链，所以这里不做协议限制，只挡掉明显的脚本注入。
+    // 也允许手填 https 外链。合法性判断与消费侧（图标渲染、favicon 注入）共用
+    // 同一个 normalize，避免「保存通过了但前台用不了」。
     schema: z
       .string()
       .trim()
@@ -133,7 +134,7 @@ export const DEFAULT_SETTING_DEFINITIONS = {
           return
         }
 
-        if (UNSAFE_LOGO_URL_SCHEME_REGEX.test(value)) {
+        if (!normalizeSiteLogoUrl(value)) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'Site logo URL must be an http(s) URL or a site-relative path',

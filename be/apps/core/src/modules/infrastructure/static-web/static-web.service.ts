@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import type { PhotoManifestItem } from '@afilmory/builder'
 import { escapeJsonForScript } from '@afilmory/utils/escape-json-for-script'
 import { SiteSettingService } from '@core/modules/configuration/site-setting/site-setting.service'
+import { normalizeSiteLogoUrl } from '@core/modules/configuration/site-setting/site-logo-url'
 import { ManifestService } from '@core/modules/content/manifest/manifest.service'
 import type { Context } from 'hono'
 import { DOMParser } from 'linkedom'
@@ -70,7 +71,8 @@ const DEFAULT_FAVICON_LINKS: ReadonlyArray<Record<string, string>> = [
 const UPLOADED_LOGO_PATTERN = /^\/site-assets\/logo\/([a-f0-9]{12})\//
 
 function buildFaviconLinkEntries(logoUrl?: string | null): ReadonlyArray<Record<string, string>> {
-  const normalized = logoUrl?.trim()
+  // 无效地址（含历史脏数据 "false"）按「未配置」处理，避免注入 href="false" 的 404 图标
+  const normalized = normalizeSiteLogoUrl(logoUrl)
   if (!normalized) {
     return DEFAULT_FAVICON_LINKS
   }

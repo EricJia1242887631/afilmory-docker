@@ -10,7 +10,7 @@ import { MainPageLayout, useMainPageLayout } from '~/components/layouts/MainPage
 import { SchemaFormRenderer } from '../../schema-form/SchemaFormRenderer'
 import type { SchemaFormValue, UiFieldNode } from '../../schema-form/types'
 import { collectFieldNodes } from '../../schema-form/utils'
-import { useSiteSettingUiSchemaQuery, useUpdateSiteSettingsMutation } from '../hooks'
+import { useSiteAuthorProfileQuery, useSiteSettingUiSchemaQuery, useUpdateSiteSettingsMutation } from '../hooks'
 import type { SiteSettingEntryInput, SiteSettingUiSchemaResponse, SiteSettingValueState } from '../types'
 import { SiteLogoField } from './SiteLogoField'
 
@@ -92,6 +92,9 @@ function serializeValue(field: UiFieldNode<string>, value: SchemaFormValue | und
 export function SiteSettingsForm() {
   const { t } = useTranslation()
   const { data, isLoading, isError, error } = useSiteSettingUiSchemaQuery()
+  // 未上传自定义图标时，前台回落作者头像；后台需要把这张「默认图标」也显示出来，
+  // 否则用户看到的是空占位，无法判断当前实际生效的是什么。
+  const { data: authorProfile } = useSiteAuthorProfileQuery()
   const updateSettingsMutation = useUpdateSiteSettingsMutation()
   const { setHeaderActionState } = useMainPageLayout()
   const formId = useId()
@@ -152,7 +155,13 @@ export function SiteSettingsForm() {
   const handleChange = useCallback(
     (key: string, value: SchemaFormValue) => {
       const field = fieldMap.get(key)
-      const normalizedValue: SchemaFormValue = value ?? field?.component.type === 'switch' ? false : ''
+
+      // 注意：不能用 `value ?? isSwitch ? false : ''` 这种紧凑写法——`??`
+      // 的优先级高于三元运算符，会变成 `(value ?? isSwitch) ? false : ''`，
+      // 任何非空字符串都会被替换成布尔 false（表现为「输入框里出现 false」）。
+      const isSwitch = field?.component.type === 'switch'
+      const emptyValue: SchemaFormValue = isSwitch ? false : ''
+      const normalizedValue: SchemaFormValue = value ?? emptyValue
 
       setFormState(prev => ({
         ...prev,
@@ -275,6 +284,7 @@ export function SiteSettingsForm() {
               return (
                 <SiteLogoField
                   value={typeof currentValue === 'string' ? currentValue : ''}
+                  fallbackSrc={authorProfile?.avatar ?? null}
                   onChange={next => onSlotChange(field.key, next)}
                 />
               )

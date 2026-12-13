@@ -10,6 +10,7 @@ import { getUiSchemaTranslator } from '../../ui/ui-schema/ui-schema.i18n'
 import type { UiNode } from '../../ui/ui-schema/ui-schema.type'
 import type { SettingEntryInput } from '../setting/setting.service'
 import { SettingService } from '../setting/setting.service'
+import { normalizeSiteLogoUrl } from './site-logo-url'
 import type { SiteSettingEntryInput, SiteSettingKey, SiteSettingUiSchemaResponse } from './site-setting.type'
 import { ONBOARDING_SITE_SETTING_KEYS, SITE_SETTING_KEYS } from './site-setting.type'
 import { createSiteSettingUiSchema, SITE_SETTING_UI_SCHEMA_KEYS } from './site-setting.ui-schema'
@@ -39,6 +40,10 @@ export class SiteSettingService {
     for (const key of SITE_SETTING_KEYS) {
       typedValues[key] = values[key] ?? null
     }
+
+    // 历史脏数据（曾有版本把布尔值写成 "false"）不该回填到输入框，
+    // 否则用户看到的是一个永远保存不掉的假地址。
+    typedValues['site.logoUrl'] = normalizeSiteLogoUrl(values['site.logoUrl'])
 
     const { t } = getUiSchemaTranslator()
 
@@ -90,7 +95,12 @@ export class SiteSettingService {
     assignString(values['site.description'], value => (config.description = value))
     assignString(values['site.url'], value => (config.url = value))
     assignString(values['site.accentColor'], value => (config.accentColor = value))
-    assignString(values['site.logoUrl'], value => (config.logo = value))
+
+    // 脏数据（如把开关值 "false" 存进来）不应污染前台，统一在这里收敛成「未配置」
+    const logo = normalizeSiteLogoUrl(values['site.logoUrl'])
+    if (logo) {
+      config.logo = logo
+    }
 
     const viewer = buildViewerConfig(values)
     if (viewer) {

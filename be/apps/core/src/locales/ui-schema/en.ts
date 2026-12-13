@@ -133,7 +133,7 @@ const enUiSchema = {
           },
           'site-logo': {
             title: 'Site icon',
-            description: 'Shown at the top-left of the gallery and used as the browser tab and home screen icon.',
+            description: 'Shown at the top-left of the gallery and used as the browser tab and home screen icon. Falls back to the avatar in the author profile when unset.',
             helper: 'Upload a square image at least 512×512 (PNG/WebP/JPEG, up to 4 MB). Saving generates 16, 32, 48, 180, 192, 512 and iOS home screen sizes automatically.',
           },
         },
