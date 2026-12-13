@@ -7,6 +7,7 @@ import {
 import type { SettingDefinition, SettingMetadata } from './setting.type'
 
 const HEX_COLOR_REGEX = /^#(?:[0-9a-f]{3}){1,2}$/i
+const UNSAFE_LOGO_URL_SCHEME_REGEX = /^(?:javascript|data):/i
 
 function createJsonStringArraySchema(options: {
   allowEmpty?: boolean
@@ -115,6 +116,27 @@ export const DEFAULT_SETTING_DEFINITIONS = {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: 'Accent color must be a valid hex color',
+          })
+        }
+      }),
+  },
+  'site.logoUrl': {
+    isSensitive: false,
+    // 空字符串表示「使用默认图标」；上传产物是 /site-assets/... 相对路径，
+    // 也允许手填 https 外链，所以这里不做协议限制，只挡掉明显的脚本注入。
+    schema: z
+      .string()
+      .trim()
+      .max(2048)
+      .superRefine((value, ctx) => {
+        if (value.length === 0) {
+          return
+        }
+
+        if (UNSAFE_LOGO_URL_SCHEME_REGEX.test(value)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'Site logo URL must be an http(s) URL or a site-relative path',
           })
         }
       }),

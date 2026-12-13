@@ -90,6 +90,7 @@ export class SiteSettingService {
     assignString(values['site.description'], value => (config.description = value))
     assignString(values['site.url'], value => (config.url = value))
     assignString(values['site.accentColor'], value => (config.accentColor = value))
+    assignString(values['site.logoUrl'], value => (config.logo = value))
 
     const viewer = buildViewerConfig(values)
     if (viewer) {
@@ -355,6 +356,8 @@ interface SiteConfig {
   description: string
   url: string
   accentColor: string
+  /** 站点图标（相册左上角 + favicon）。上传产物为 /site-assets/logo/{hash}/512.png */
+  logo?: string
   author: SiteConfigAuthor
   viewer?: SiteConfigViewer
   social?: SiteConfigSocial

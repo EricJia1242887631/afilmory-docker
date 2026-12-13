@@ -8,6 +8,8 @@ export interface SiteConfig {
   description: string
   url: string
   accentColor: string
+  /** 站点图标（左上角 + favicon）。由后台「站点设置 → 站点图标」写入运行时配置 */
+  logo?: string
   viewer?: ViewerConfig
   author: Author
   social?: Social

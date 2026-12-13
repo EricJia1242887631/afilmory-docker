@@ -4,8 +4,8 @@ import { CircleAlert } from 'lucide-react'
 import { m } from 'motion/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
+import { GALLERY_HOME_HREF } from '~/constants/routes'
 import { SocialAuthButtons } from '~/modules/auth/components/SocialAuthButtons'
 import { useLogin } from '~/modules/auth/hooks/useLogin'
 import { useSocialProviders } from '~/modules/auth/hooks/useSocialProviders'
@@ -139,9 +139,9 @@ export function Component() {
               )}
 
               <p className="text-text-tertiary mt-8 text-xs">
-                <Link to="/" className="hover:text-text underline-offset-4 hover:underline">
+                <a href={GALLERY_HOME_HREF} className="hover:text-text underline-offset-4 hover:underline">
                   {t('auth.login.back')}
-                </Link>
+                </a>
               </p>
             </div>
           </div>

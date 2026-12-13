@@ -8,24 +8,27 @@ import { resolveSocialUrl, SocialIconButton } from './utils'
 export const PageHeaderLeft = () => {
   const visiblePhotoCount = usePhotos().length
 
-  const githubUrl =
-    siteConfig.social && siteConfig.social.github
+  // 站点图标优先，未配置时回落到作者头像（历史行为），两者都为空则显示占位相机。
+  const logoSrc = siteConfig.logo?.trim() || siteConfig.author.avatar
+
+  const githubUrl
+    = siteConfig.social && siteConfig.social.github
       ? resolveSocialUrl(siteConfig.social.github, { baseUrl: 'https://github.com/' })
       : undefined
-  const twitterUrl =
-    siteConfig.social && siteConfig.social.twitter
+  const twitterUrl
+    = siteConfig.social && siteConfig.social.twitter
       ? resolveSocialUrl(siteConfig.social.twitter, { baseUrl: 'https://twitter.com/', stripAt: true })
       : undefined
   const hasRss = true
 
   return (
     <div className="flex items-center gap-2">
-      {siteConfig.author.avatar ? (
+      {logoSrc ? (
         <AvatarPrimitive.Root>
           <AvatarPrimitive.Image
-            src={siteConfig.author.avatar}
-            className="size-7 rounded-lg lg:size-8"
-            alt={siteConfig.author.name}
+            src={logoSrc}
+            className="size-7 rounded-lg object-contain lg:size-8"
+            alt={siteConfig.name || siteConfig.author.name}
           />
           <AvatarPrimitive.Fallback>
             <div className="flex size-7 items-center justify-center rounded-lg bg-white/10 lg:size-8">

@@ -88,6 +88,22 @@ export function createSiteSettingUiSchema(t: UiSchemaTFunction): UiSchema<SiteSe
             },
             icon: 'palette',
           },
+          {
+            // 站点图标：既是相册左上角的标识，也是浏览器 favicon / iOS 主屏图标。
+            // 用 slot 组件是为了让后台上传（裁剪 + 多尺寸生成）由专用组件接管，
+            // 而不是把二进制塞进单纯的文本框。
+            type: 'field',
+            id: 'site-logo',
+            title: t('site.sections.basic.fields.site-logo.title'),
+            description: t('site.sections.basic.fields.site-logo.description'),
+            helperText: t('site.sections.basic.fields.site-logo.helper'),
+            key: 'site.logoUrl',
+            component: {
+              type: 'slot',
+              name: 'site-logo',
+            },
+            icon: 'image',
+          },
         ],
       },
       {

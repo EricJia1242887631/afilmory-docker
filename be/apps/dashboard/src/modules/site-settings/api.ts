@@ -3,6 +3,7 @@ import { camelCaseKeys } from '~/lib/case'
 
 import type {
   SiteAuthorProfile,
+  SiteLogoUploadResult,
   SiteSettingEntryInput,
   SiteSettingUiSchemaResponse,
   TenantDomain,
@@ -32,6 +33,24 @@ export async function updateSiteAuthorProfile(payload: UpdateSiteAuthorPayload) 
     method: 'POST',
     body: payload,
   })
+}
+
+/**
+ * 上传站点图标。
+ *
+ * 服务端会用 sharp 生成 16/32/48/180/192/512 与 maskable-512 六档，
+ * 返回值里的 url 指向 512 版本，直接写进 `site.logoUrl` 即可。
+ */
+export async function uploadSiteLogo(file: File) {
+  const form = new FormData()
+  form.append('logo', file, file.name || 'logo.png')
+
+  const result = await coreApi<SiteLogoUploadResult>('/site/logo', {
+    method: 'POST',
+    body: form,
+  })
+
+  return camelCaseKeys(result) as SiteLogoUploadResult
 }
 
 export async function listTenantDomains() {

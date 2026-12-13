@@ -50,3 +50,13 @@ export type TenantDomainsResponse = {
   customDomainLimit: number | null
   domains: TenantDomain[]
 }
+
+export type SiteLogoUploadResult = {
+  /** 可直接写入 site.logoUrl 的地址 */
+  url: string
+  hash: string
+  width: number
+  height: number
+  /** 原图小于 512，放大后可能偏糊 */
+  upscaled: boolean
+}

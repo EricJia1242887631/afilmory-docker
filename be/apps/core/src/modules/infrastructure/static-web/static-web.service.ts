@@ -49,6 +49,50 @@ const STATIC_WEB_ASSET_LINK_RELS = [
   'manifest',
 ]
 
+/** 需要整体替换的 link 族：重复注入会导致浏览器继续使用第一条（旧图标） */
+const FAVICON_LINK_RELS = new Set([
+  'icon',
+  'shortcut icon',
+  'apple-touch-icon',
+  'apple-touch-icon-precomposed',
+  'mask-icon',
+  'manifest',
+])
+
+const DEFAULT_FAVICON_LINKS: ReadonlyArray<Record<string, string>> = [
+  { rel: 'apple-touch-icon', sizes: '180x180', href: '/static/web/apple-touch-icon.png' },
+  { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/static/web/favicon-32x32.png' },
+  { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/static/web/favicon-16x16.png' },
+  { rel: 'manifest', href: '/static/web/site.webmanifest' },
+  { rel: 'shortcut icon', href: '/static/web/favicon.ico' },
+]
+
+const UPLOADED_LOGO_PATTERN = /^\/site-assets\/logo\/([a-f0-9]{12})\//
+
+function buildFaviconLinkEntries(logoUrl?: string | null): ReadonlyArray<Record<string, string>> {
+  const normalized = logoUrl?.trim()
+  if (!normalized) {
+    return DEFAULT_FAVICON_LINKS
+  }
+
+  const uploaded = UPLOADED_LOGO_PATTERN.exec(normalized)
+  if (uploaded) {
+    const base = `/site-assets/logo/${uploaded[1]}`
+    return [
+      { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${base}/32.png` },
+      { rel: 'icon', type: 'image/png', sizes: '16x16', href: `${base}/16.png` },
+      { rel: 'apple-touch-icon', sizes: '180x180', href: `${base}/180.png` },
+      { rel: 'manifest', href: `${base}/site.webmanifest` },
+    ]
+  }
+
+  // 手填外链：服务端无法派生多尺寸，直接交给浏览器按需缩放。
+  return [
+    { rel: 'icon', href: normalized },
+    { rel: 'apple-touch-icon', href: normalized },
+  ]
+}
+
 type TenantSiteConfig = Awaited<ReturnType<SiteSettingService['getSiteConfig']>>
 
 @injectable()
@@ -63,7 +107,7 @@ export class StaticWebService extends StaticAssetService {
       rootCandidates: STATIC_WEB_ROOT_CANDIDATES,
       assetLinkRels: STATIC_WEB_ASSET_LINK_RELS,
       loggerName: 'StaticWebService',
-      staticAssetHostResolver: (requestHost) => this.staticAssetHostService.getStaticAssetHost(requestHost),
+      staticAssetHostResolver: requestHost => this.staticAssetHostService.getStaticAssetHost(requestHost),
       devBuildCommand: {
         command: 'pnpm --filter @afilmory/web build',
         env: { BUILD_FOR_SERVER_SERVE: '1', AFILMORY_EMBED_MANIFEST: 'false' },
@@ -75,6 +119,7 @@ export class StaticWebService extends StaticAssetService {
     const siteConfig = await this.siteSettingService.getSiteConfig()
     this.injectConfigScript(document, siteConfig)
     this.injectSiteMetadata(document, siteConfig)
+    this.injectFaviconLinks(document, siteConfig.logo)
     await this.injectManifestScript(document)
   }
 
@@ -108,11 +153,12 @@ export class StaticWebService extends StaticAssetService {
         image: `${origin}/og/${photo.id}`,
         url: `${origin}/${photo.id}`,
       })
-      this.injectFaviconLinks(document)
+      this.injectFaviconLinks(document, siteConfig.logo)
 
       const serialized = document.documentElement.outerHTML
       return this.createManualHtmlResponse(serialized, headers, 200)
-    } catch (error) {
+    }
+    catch (error) {
       this.logger.error('Failed to inject Open Graph tags for photo page', { error })
       return this.createManualHtmlResponse(html, headers, response.status)
     }
@@ -143,11 +189,12 @@ export class StaticWebService extends StaticAssetService {
         image: `${origin}/og`,
         url: origin,
       })
-      this.injectFaviconLinks(document)
+      this.injectFaviconLinks(document, siteConfig.logo)
 
       const serialized = document.documentElement.outerHTML
       return this.createManualHtmlResponse(serialized, headers, 200)
-    } catch (error) {
+    }
+    catch (error) {
       this.logger.error('Failed to inject Open Graph tags for homepage', { error })
       return this.createManualHtmlResponse(html, headers, response.status)
     }
@@ -214,7 +261,7 @@ export class StaticWebService extends StaticAssetService {
 
   private async findPhoto(photoId: string): Promise<PhotoManifestItem | null> {
     const manifest = await this.manifestService.getManifest()
-    const target = manifest.data.find((item) => item.id === photoId)
+    const target = manifest.data.find(item => item.id === photoId)
     return target ?? null
   }
 
@@ -234,7 +281,8 @@ export class StaticWebService extends StaticAssetService {
     try {
       const url = new URL(context.req.url)
       return url.origin
-    } catch {
+    }
+    catch {
       return null
     }
   }
@@ -259,7 +307,7 @@ export class StaticWebService extends StaticAssetService {
 
   private insertSocialMetaTags(
     document: StaticAssetDocument,
-    data: { title: string; description: string; image: string; url: string },
+    data: { title: string, description: string, image: string, url: string },
   ): void {
     const ogTags: Record<string, string> = {
       'og:type': 'website',
@@ -293,39 +341,32 @@ export class StaticWebService extends StaticAssetService {
     }
   }
 
-  private injectFaviconLinks(document: StaticAssetDocument): void {
+  /**
+   * 注入 favicon / PWA 相关 link。
+   *
+   * 上游实现是「rel 与 href 完全一致才跳过，否则追加」，而构建产物 index.html
+   * 里本来就带 `<link rel="icon" href="/static/web/favicon-32x32.png">`。一旦站点
+   * 配置了自定义图标，href 不同 → 追加一条新的，浏览器仍取第一条 → 表现为
+   * 「后台换了图标但浏览器标签页不变」。所以这里改成先移除同族 link 再注入。
+   */
+  private injectFaviconLinks(document: StaticAssetDocument, logoUrl?: string | null): void {
     if (!document.head) {
       return
     }
 
-    const faviconLinks = [
-      { rel: 'apple-touch-icon', sizes: '180x180', href: '/static/web/apple-touch-icon.png' },
-      { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/static/web/favicon-32x32.png' },
-      { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/static/web/favicon-16x16.png' },
-      { rel: 'manifest', href: '/static/web/site.webmanifest' },
-      { rel: 'shortcut icon', href: '/static/web/favicon.ico' },
-    ]
-
-    for (const linkAttrs of faviconLinks) {
-      // Check if link already exists to avoid duplicates
-      const existingLink = Array.from(document.head.querySelectorAll('link')).find((link) => {
-        const rel = link.getAttribute('rel')
-        const href = link.getAttribute('href')
-        return rel === linkAttrs.rel && href === linkAttrs.href
-      })
-
-      if (!existingLink) {
-        const linkElement = document.createElement('link')
-        linkElement.setAttribute('rel', linkAttrs.rel)
-        linkElement.setAttribute('href', linkAttrs.href)
-        if (linkAttrs.sizes) {
-          linkElement.setAttribute('sizes', linkAttrs.sizes)
-        }
-        if (linkAttrs.type) {
-          linkElement.setAttribute('type', linkAttrs.type)
-        }
-        document.head.append(linkElement)
+    for (const link of Array.from(document.head.querySelectorAll('link'))) {
+      const rel = (link.getAttribute('rel') ?? '').trim().toLowerCase()
+      if (FAVICON_LINK_RELS.has(rel)) {
+        link.remove()
       }
+    }
+
+    for (const linkAttrs of buildFaviconLinkEntries(logoUrl)) {
+      const linkElement = document.createElement('link')
+      for (const [name, value] of Object.entries(linkAttrs)) {
+        linkElement.setAttribute(name, value)
+      }
+      document.head.append(linkElement)
     }
   }
 

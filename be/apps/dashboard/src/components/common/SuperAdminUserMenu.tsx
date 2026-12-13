@@ -10,8 +10,8 @@ import { clsxm } from '@afilmory/utils'
 import { ChevronDown, Images, LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
+import { GALLERY_HOME_HREF } from '~/constants/routes'
 import { usePageRedirect } from '~/hooks/usePageRedirect'
 import type { BetterAuthUser } from '~/modules/auth/types'
 
@@ -26,12 +26,15 @@ export function SuperAdminUserMenu({ user }: SuperAdminUserMenuProps) {
   const [isOpen, setIsOpen] = useState(false)
 
   const handleLogout = async () => {
-    if (isLoggingOut) return
+    if (isLoggingOut) {
+      return
+    }
 
     setIsLoggingOut(true)
     try {
       await logout()
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Logout failed:', error)
       setIsLoggingOut(false)
     }
@@ -92,7 +95,12 @@ export function SuperAdminUserMenu({ user }: SuperAdminUserMenuProps) {
         <DropdownMenuSeparator />
 
         <DropdownMenuItem icon={<Images className="size-4" />}>
-          <Link to="/">{t('superadmin.nav.workspace')}</Link>
+          {/*
+            必须用原生 <a>：后台 SPA 的 basename 是 `/platform`，
+            `<Link to="/">` 只会跳到 `/platform/`（仍在 SPA 内），被守卫拦下后
+            又回到原页面，表现为「点了没反应」。整页导航才能真正离开后台。
+          */}
+          <a href={GALLERY_HOME_HREF}>{t('superadmin.nav.gallery')}</a>
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />

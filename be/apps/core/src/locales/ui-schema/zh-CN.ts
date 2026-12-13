@@ -130,6 +130,11 @@ const zhCnUiSchema = {
             description: '用于按钮、链接及其他高亮控件。',
             helper: '保存为不包含透明度的十六进制颜色。',
           },
+          'site-logo': {
+            title: '站点图标',
+            description: '显示在相册左上角，同时作为浏览器标签页与手机主屏图标。',
+            helper: '建议上传 512×512 以上的正方形图片（PNG/WebP/JPEG，≤4 MB）。保存后会自动生成 16、32、48、180、192、512 及 iOS 主屏所需的各档尺寸。',
+          },
         },
       },
       social: {
