@@ -184,6 +184,10 @@ docker build -f Dockerfile.allinone \
 3. 首次启动自动注册内置 MinIO 为默认存储源
 4. 新增 `AFILMORY_SINGLE_TENANT` 单租户模式：通过 IP / 裸域名访问时自动落到 root 租户，无需配置域名
 5. 超管登录后直接进入相册管理后台（而非平台控制台）
+6. 新增「站点图标」上传（`/platform/settings/site`），服务端用 sharp 生成 16/32/48/180/192/512
+   与 maskable-512 全套尺寸，同时接管浏览器 favicon 与 PWA manifest
+7. 修复登录入口：前台页头/评论区的登录下拉补上「使用邮箱密码登录」，`/platform/login`
+   不再因三级域名隐藏密码表单，后台「返回相册」改用原生跳转
 
 ---
 
