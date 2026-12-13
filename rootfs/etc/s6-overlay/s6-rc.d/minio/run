@@ -8,6 +8,9 @@ export MINIO_ROOT_USER="${MINIO_ROOT_USER:-minioadmin}"
 export MINIO_ROOT_PASSWORD="${MINIO_ROOT_PASSWORD:-minioadmin}"
 
 echo "[minio] Starting MinIO..."
+# 必须监听 0.0.0.0：相册缩略图/原图由浏览器直接向 MinIO 发起 GET，
+# 只绑 127.0.0.1 时即使 compose 映射了 9000 端口，外部也连不上。
+# 管理控制台仍留在回环地址，不对外暴露。
 exec minio server /data/minio \
-  --address 127.0.0.1:9000 \
+  --address 0.0.0.0:9000 \
   --console-address 127.0.0.1:9001
