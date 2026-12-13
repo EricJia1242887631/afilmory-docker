@@ -111,6 +111,8 @@ RUN chmod +x /etc/cont-init.d/*.sh \
 # 持久化数据目录
 VOLUME /data
 
-EXPOSE 1841
+# 1841: 主服务（相册前台 + 管理后台 + API）
+# 9000: MinIO 对象直读，浏览器加载缩略图/原图用，必须映射到宿主机
+EXPOSE 1841 9000
 
 ENTRYPOINT ["/init"]
