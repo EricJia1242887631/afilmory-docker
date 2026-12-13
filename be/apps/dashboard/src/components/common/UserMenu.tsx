@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger,
 } from '@afilmory/ui'
 import { clsxm } from '@afilmory/utils'
-import { LogOut, Settings, User as UserIcon } from 'lucide-react'
+import { LogOut, Settings, ShieldCheck, User as UserIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -117,6 +117,15 @@ export function UserMenu({ user, planLabel, planLabelKey = 'header.plan.badge', 
         <DropdownMenuItem icon={<Settings className="size-4" />}>
           <Link to="/settings/site">Preferences</Link>
         </DropdownMenuItem>
+
+        {user.role === 'superadmin' && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem icon={<ShieldCheck className="size-4" />}>
+              <Link to="/superadmin/settings">{t('nav.platform-console')}</Link>
+            </DropdownMenuItem>
+          </>
+        )}
 
         <DropdownMenuSeparator />
 
