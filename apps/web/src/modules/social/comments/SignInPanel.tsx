@@ -1,8 +1,9 @@
 import { clsxm as cn } from '@afilmory/utils'
 import { useQuery } from '@tanstack/react-query'
+import { Mail } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { authApi } from '~/lib/api/auth'
+import { authApi, buildDashboardLoginUrl } from '~/lib/api/auth'
 
 export const SignInPanel = () => {
   const { t } = useTranslation()
@@ -12,20 +13,25 @@ export const SignInPanel = () => {
     queryFn: authApi.getSocialProviders,
   })
 
+  const providers = socialProviders?.providers ?? []
+
   const handleSignIn = async (provider: string) => {
     try {
       const { url } = await authApi.signInSocial(provider)
       window.location.href = url
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Sign in failed:', error)
     }
   }
 
   return (
     <div className="border-accent/10 flex items-center justify-between gap-3 border-t p-4">
-      <span className="shrink-0 text-xs text-white/50">{t('comments.chooseProvider')}</span>
+      <span className="shrink-0 text-xs text-white/50">
+        {providers.length > 0 ? t('comments.chooseProvider') : t('comments.signInPrompt')}
+      </span>
       <div className="flex items-center gap-2">
-        {socialProviders?.providers.map((provider) => (
+        {providers.map(provider => (
           <button
             type="button"
             key={provider.id}
@@ -37,12 +43,21 @@ export const SignInPanel = () => {
             <span className="sr-only">{provider.name}</span>
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => window.location.assign(buildDashboardLoginUrl())}
+          className="bg-material-medium hover:bg-material-light flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white transition"
+          title={t('comments.signInWithPassword')}
+          aria-label={t('comments.signInWithPassword')}
+        >
+          <Mail className="size-4" aria-hidden="true" />
+        </button>
       </div>
     </div>
   )
 }
 
-const LoginPlatfoIcon = ({ provider, className }: { provider: string; className?: string }) => {
+const LoginPlatfoIcon = ({ provider, className }: { provider: string, className?: string }) => {
   switch (provider) {
     case 'apple': {
       return <i className={cn('i-simple-icons-apple', className)} />

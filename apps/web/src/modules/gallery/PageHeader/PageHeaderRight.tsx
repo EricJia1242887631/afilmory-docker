@@ -7,7 +7,7 @@ import {
 } from '@afilmory/ui'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
-import { LogIn, LogOut, User } from 'lucide-react'
+import { LogIn, LogOut, Mail, User } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -17,7 +17,7 @@ import { gallerySettingAtom, isCommandPaletteOpenAtom } from '~/atoms/app'
 import { sessionMembershipAtom, sessionUserAtom } from '~/atoms/session'
 import { injectConfig, siteConfig } from '~/config'
 import { useMobile } from '~/hooks/useMobile'
-import { authApi, canAccessDashboard } from '~/lib/api/auth'
+import { authApi, buildDashboardLoginUrl, canAccessDashboard } from '~/lib/api/auth'
 
 import { UserAvatar } from '../../social/comments/UserAvatar'
 import { useEffectiveViewMode } from '../canvas/useEffectiveViewMode'
@@ -262,6 +262,8 @@ const LoginButton = () => {
     enabled: isOpen,
   })
 
+  const providers = socialProviders?.providers ?? []
+
   const handleSignIn = async (provider: string) => {
     try {
       const { url } = await authApi.signInSocial(provider)
@@ -270,6 +272,11 @@ const LoginButton = () => {
     catch (error) {
       console.error('Sign in failed:', error)
     }
+  }
+
+  // 邮箱密码登录只存在于后台登录页，必须整页跳转（前台路由不认识 /platform）。
+  const handlePasswordSignIn = () => {
+    window.location.assign(buildDashboardLoginUrl())
   }
 
   return (
@@ -285,9 +292,11 @@ const LoginButton = () => {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[200px]">
-        <div className="px-2 py-1.5 text-xs text-white/50">{t('comments.chooseProvider')}</div>
+        <div className="px-2 py-1.5 text-xs text-white/50">
+          {providers.length > 0 ? t('comments.chooseProvider') : t('comments.noProvider')}
+        </div>
         <DropdownMenuSeparator />
-        {socialProviders?.providers.map(provider => (
+        {providers.map(provider => (
           <DropdownMenuItem
             key={provider.id}
             onClick={() => handleSignIn(provider.id)}
@@ -296,6 +305,10 @@ const LoginButton = () => {
             {t('comments.signInWith', { provider: provider.name })}
           </DropdownMenuItem>
         ))}
+        {providers.length > 0 && <DropdownMenuSeparator />}
+        <DropdownMenuItem icon={<Mail className="size-4" />} onClick={handlePasswordSignIn}>
+          {t('comments.signInWithPassword')}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

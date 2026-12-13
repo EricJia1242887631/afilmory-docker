@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { MainPageLayout } from '~/components/layouts/MainPageLayout'
+import { ChangePasswordSettings } from '~/modules/auth/components/ChangePasswordSettings'
 import { SocialConnectionSettings } from '~/modules/auth/components/SocialConnectionSettings'
 import { SettingsNavigation } from '~/modules/settings'
 
@@ -10,6 +11,7 @@ export function Component() {
     <MainPageLayout title={t('settings.account.title')} description={t('settings.account.description')}>
       <div className="space-y-6">
         <SettingsNavigation active="account" />
+        <ChangePasswordSettings />
         <SocialConnectionSettings />
       </div>
     </MainPageLayout>

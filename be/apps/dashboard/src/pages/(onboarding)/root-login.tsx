@@ -4,12 +4,22 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 
 import { useLogin } from '~/modules/auth/hooks/useLogin'
-import { buildRootTenantUrl, getTenantSlugFromHost } from '~/modules/auth/utils/domain'
+import { buildRootTenantUrl, canUseRootSubdomain, getTenantSlugFromHost } from '~/modules/auth/utils/domain'
 
 export function Component() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isRedirecting, setIsRedirecting] = useState(false)
+  // `?inline=1` 是逃生出口：通配 DNS 没配好时，跳转到 `root.xxx` 只会白屏，
+  // 允许用户留在当前地址直接登录。
+  const [forceInline, setForceInline] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('inline') === '1'
+    }
+    catch {
+      return false
+    }
+  })
   const { login, isLoading, error, clearError } = useLogin()
 
   useEffect(() => {
@@ -28,27 +38,40 @@ export function Component() {
     }
   }, [])
 
+  // IP / 裸域名（群晖、单机 VPS）下不存在 `root.` 子域，跳过去必定 DNS 解析失败。
+  // 这种情况下直接在当前地址渲染表单。
+  const subdomainAvailable = useMemo(() => canUseRootSubdomain(window.location.hostname), [])
+  const shouldRedirect = !forceInline && subdomainAvailable && tenantSlug !== 'root'
+
   useEffect(() => {
-    if (tenantSlug === 'root') {
+    if (!shouldRedirect) {
       setIsRedirecting(false)
       return
     }
 
-    const targetUrl = buildRootTenantUrl('/root-login')
+    let targetUrl: string
+    try {
+      targetUrl = buildRootTenantUrl('/root-login')
+    }
+    catch {
+      setIsRedirecting(false)
+      return
+    }
+
     if (window.location.href === targetUrl) {
       return
     }
 
     setIsRedirecting(true)
     window.location.replace(targetUrl)
-  }, [tenantSlug])
+  }, [shouldRedirect])
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!email.trim() || !password.trim()) {
       return
     }
-    login({ email: email.trim(), password, requireRootDomain: true })
+    login({ email: email.trim(), password, requireRootDomain: !forceInline && subdomainAvailable })
   }
 
   const handleEmailChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -65,7 +88,7 @@ export function Component() {
     }
   }
 
-  if (tenantSlug !== 'root') {
+  if (shouldRedirect) {
     return (
       <div className="relative flex min-h-dvh flex-1 flex-col">
         <div className="bg-background flex flex-1 items-center justify-center">
@@ -94,6 +117,25 @@ export function Component() {
                   }}
                 >
                   Go to root portal
+                </Button>
+                <Button
+                  type="button"
+                  size="md"
+                  variant="ghost"
+                  className="w-full"
+                  onClick={() => {
+                    setForceInline(true)
+                    try {
+                      const url = new URL(window.location.href)
+                      url.searchParams.set('inline', '1')
+                      window.history.replaceState(null, '', url.toString())
+                    }
+                    catch {
+                      // 地址栏不可写时忽略，仅本次会话内生效
+                    }
+                  }}
+                >
+                  Stay on this address
                 </Button>
               </div>
             </div>
@@ -168,12 +210,17 @@ export function Component() {
               </Button>
 
               <p className="text-text-tertiary text-xs">
-                Lost access to the root credentials? An operator with server access can re-run
-                {' '}
-                <code>pnpm --filter @afilmory/core dev:reset-superadmin-password</code>
-                {' '}
-                to rotate them.
+                Lost access to the root credentials? An operator with server access can rotate them without rebuilding
+                the container:
               </p>
+
+              <pre className="bg-background text-text-tertiary overflow-x-auto rounded p-3 text-[11px] leading-relaxed">
+                {`docker exec -it afilmory sh -c 'source /data/secret/env && \\
+  DATABASE_URL="postgresql://afilmory:\${PG_PASSWORD}@127.0.0.1:5432/afilmory" \\
+  REDIS_URL="redis://127.0.0.1:6379/0" \\
+  node /app/dist/main.js reset-superadmin-password \\
+  --email you@example.com --password "NEW_PASSWORD"'`}
+              </pre>
 
               <p className="text-text-tertiary text-xs">
                 Tenant administrators should continue to use the regular

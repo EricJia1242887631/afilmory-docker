@@ -43,10 +43,34 @@ export async function signInSocial(options: SocialSignInOptions): Promise<unknow
   return await socialSignIn(options)
 }
 
+export interface ChangePasswordInput {
+  currentPassword: string
+  newPassword: string
+  /** 改密后是否踢掉其它设备上的会话，默认 true */
+  revokeOtherSessions?: boolean
+}
+
+/**
+ * 修改当前登录账号的密码。
+ *
+ * 走 better-auth 自带的 `POST /api/auth/change-password`（服务端
+ * `emailAndPassword.enabled = true` 时默认开启），不需要新增后端接口。
+ * better-auth 会先校验 currentPassword，再按内置规则校验新密码长度。
+ */
+export async function changePassword(input: ChangePasswordInput): Promise<unknown> {
+  const change = (authClient as unknown as { changePassword?: (opts: ChangePasswordInput) => Promise<unknown> })
+    .changePassword
+  if (!change) {
+    throw new Error('Password change is not available in this build.')
+  }
+  return await change.call(authClient, input)
+}
+
 export async function signOutBySource() {
   try {
     await signOutAuth()
-  } catch (error) {
+  }
+  catch (error) {
     if (error instanceof FetchError) {
       const status = error.statusCode ?? error.response?.status ?? null
       const recoverableStatuses = new Set([401, 403, 404])

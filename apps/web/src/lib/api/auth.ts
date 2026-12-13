@@ -50,6 +50,7 @@ export const authApi = {
   async getSession(): Promise<SessionPayload | null> {
     return await apiFetch<SessionPayload | null>('/api/auth/session')
   },
+
   async signOut(): Promise<void> {
     await apiFetch('/api/auth/sign-out', {
       method: 'POST',
@@ -71,4 +72,29 @@ export const authApi = {
       }),
     })
   },
+}
+
+/** 后台管理端在 core 上的挂载路径（见 `STATIC_DASHBOARD_BASENAME`）。 */
+const DASHBOARD_BASE_PATH = '/platform'
+
+/**
+ * 拼出后台登录页地址，并带上回到当前页的 `redirect`。
+ *
+ * 相册前台是访客展示站，登录只用于发表评论，因此上游只接了 OAuth。
+ * 邮箱密码登录只存在于后台登录页 `/platform/login`，前台必须显式跳过去，
+ * 否则未配置 OAuth 时访客会看到一个空荡荡的「选择登录方式」下拉框。
+ *
+ * 带上 `redirect` 是为了让访客登录完回到原来的照片页，而不是被丢进后台仪表盘。
+ */
+export function buildDashboardLoginUrl(): string {
+  if (typeof window === 'undefined') {
+    return `${DASHBOARD_BASE_PATH}/login`
+  }
+
+  const { pathname, search } = window.location
+  const current = `${pathname}${search}`
+  // 只接受站内相对路径，避免 `//evil.com` 这类开放重定向。
+  const redirect = current.startsWith('/') && !current.startsWith('//') && !current.includes('\\') ? current : '/'
+
+  return `${DASHBOARD_BASE_PATH}/login?redirect=${encodeURIComponent(redirect)}`
 }

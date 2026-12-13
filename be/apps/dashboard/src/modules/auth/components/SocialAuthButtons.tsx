@@ -1,5 +1,7 @@
 import { cx } from '@afilmory/utils'
 import { memo, useCallback, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { signInSocial } from '../auth-client'
 import { useSocialProviders } from '../hooks/useSocialProviders'
@@ -13,6 +15,14 @@ export interface SocialAuthButtonsProps {
   newUserCallbackURL?: string
   disableRedirect?: boolean
   layout?: 'grid' | 'row'
+  /**
+   * 未配置任何 OAuth Provider 时是否显示提示。
+   *
+   * 上游在 `providers.length === 0` 时直接 `return null`，于是「只有第三方登录」
+   * 的页面会变成一张白纸——用户看不到任何可点的东西，也不知道该去配置什么。
+   * 默认显示提示；调用方自己有兜底文案时可关掉。
+   */
+  showEmptyHint?: boolean
 }
 
 export const SocialAuthButtons = memo(({
@@ -24,7 +34,9 @@ export const SocialAuthButtons = memo(({
   newUserCallbackURL,
   disableRedirect,
   layout = 'grid',
+  showEmptyHint = true,
 }: SocialAuthButtonsProps) => {
+  const { t } = useTranslation()
   const { data, isLoading } = useSocialProviders()
 
   const providers = data?.providers ?? []
@@ -57,11 +69,24 @@ export const SocialAuthButtons = memo(({
   )
 
   if (isLoading) {
-    return <div className={cx('text-text-tertiary text-xs italic', className)}>Loading available providers...</div>
+    return <div className={cx('text-text-tertiary text-xs italic', className)}>{t('auth.social.loading')}</div>
   }
 
   if (providers.length === 0) {
-    return null
+    if (!showEmptyHint) {
+      return null
+    }
+
+    return (
+      <div className={cx('text-text-tertiary space-y-1.5 text-xs', className)}>
+        <p>{t('auth.social.empty.login-hint')}</p>
+        <p>
+          <Link to="/login" className="text-accent underline-offset-4 hover:underline">
+            {t('auth.social.empty.login-link')}
+          </Link>
+        </p>
+      </div>
+    )
   }
 
   const containerClass = layout === 'row' ? 'flex flex-wrap gap-3' : 'grid gap-2 sm:grid-cols-2'
