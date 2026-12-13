@@ -12,7 +12,16 @@ import { useSocialProviders } from '~/modules/auth/hooks/useSocialProviders'
 
 export function Component() {
   const { t } = useTranslation()
-  const [email, setEmail] = useState('')
+  // 邀请链接接受后会带 ?email= 过来（账号已有密码时无法自动登录），
+  // 预填能省掉对方手打一遍邮箱。
+  const [email, setEmail] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('email')?.trim() ?? ''
+    }
+    catch {
+      return ''
+    }
+  })
   const [password, setPassword] = useState('')
   const { login, isLoading, error, clearError } = useLogin()
 

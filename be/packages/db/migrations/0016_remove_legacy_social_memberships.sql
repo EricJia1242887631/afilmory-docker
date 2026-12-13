@@ -121,7 +121,10 @@ WHERE "membership"."id" = "revoked"."id";--> statement-breakpoint
 -- state instead of preserving an unauthorized owner.
 UPDATE "tenant" "workspace"
 SET
-	"status" = 'pending',
+	-- 0013 在同一事务里才刚 ADD VALUE 'pending'，PostgreSQL 不允许直接使用新枚举值
+	-- （unsafe use of new value）。先转成 text 再转回来可以绕过静态检查，
+	-- 对已经执行过本迁移的库没有影响。
+	"status" = ('pending'::text)::"tenant_status",
 	"updated_at" = now()
 WHERE "workspace"."status" = 'active'
 	AND EXISTS (

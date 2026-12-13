@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
 
 import { useSetAccessDenied } from '~/atoms/access-denied'
-import { PUBLIC_ROUTES, ROUTE_PATHS } from '~/constants/routes'
+import { isPublicRoute, ROUTE_PATHS } from '~/constants/routes'
 import { checkDashboardAccess, checkSuperAdminAccess } from '~/modules/auth/api/permissions'
 import type { SessionResponse } from '~/modules/auth/api/session'
 
@@ -19,7 +19,7 @@ function getPermissionScope(pathname: string): PermissionScope | null {
   if (!pathname) {
     return null
   }
-  if (PUBLIC_ROUTES.has(pathname)) {
+  if (isPublicRoute(pathname)) {
     return null
   }
   if (pathname.startsWith(ROUTE_PATHS.SUPERADMIN_ROOT)) {
@@ -53,7 +53,7 @@ export function useRoutePermission({ session, isLoading }: UseRoutePermissionArg
 
     const scope = getPermissionScope(pathname)
     if (!scope) {
-      setAccessDenied((prev) => (prev?.source === 'api' ? prev : null))
+      setAccessDenied(prev => (prev?.source === 'api' ? prev : null))
       return
     }
 
@@ -76,10 +76,10 @@ export function useRoutePermission({ session, isLoading }: UseRoutePermissionArg
           return
         }
         if (error instanceof FetchError && error.statusCode === 403) {
-          const reason =
-            (error.data as { message?: string } | undefined)?.message ??
-            error.response?._data?.message ??
-            t('access-denied.default-reason')
+          const reason
+            = (error.data as { message?: string } | undefined)?.message
+              ?? error.response?._data?.message
+              ?? t('access-denied.default-reason')
           setAccessDenied({
             active: true,
             status: 403,

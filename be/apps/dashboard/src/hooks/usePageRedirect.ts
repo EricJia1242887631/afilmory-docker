@@ -4,7 +4,7 @@ import { useCallback, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { useSetAuthUser } from '~/atoms/auth'
-import { PUBLIC_ROUTES, ROUTE_PATHS } from '~/constants/routes'
+import { isPublicRoute, ROUTE_PATHS } from '~/constants/routes'
 import type { SessionResponse } from '~/modules/auth/api/session'
 import { AUTH_SESSION_QUERY_KEY, fetchSession } from '~/modules/auth/api/session'
 import { signOutBySource } from '~/modules/auth/auth-client'
@@ -172,7 +172,7 @@ export function usePageRedirect() {
       && requestedWorkspace
       && !requestedWorkspace.isPlaceholder
       && !canManageRequestedWorkspace
-      && !PUBLIC_ROUTES.has(pathname)
+      && !isPublicRoute(pathname)
     ) {
       navigate(NO_ACCESS_PATH, { replace: true })
       return
@@ -188,7 +188,7 @@ export function usePageRedirect() {
       return
     }
 
-    if (!session && !PUBLIC_ROUTES.has(pathname)) {
+    if (!session && !isPublicRoute(pathname)) {
       navigate(DEFAULT_LOGIN_PATH, { replace: true })
       return
     }

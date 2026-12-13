@@ -43,6 +43,7 @@ import { PushNotificationModule } from './platform/push-notifications/push-notif
 import { SuperAdminModule } from './platform/super-admin/super-admin.module'
 import { TenantModule } from './platform/tenant/tenant.module'
 import { UserSafetyModule } from './platform/user-safety/user-safety.module'
+import { WorkspaceModule } from './platform/workspace/workspace.module'
 
 function createEventModuleOptions(redis: RedisAccessor) {
   return {
@@ -81,6 +82,7 @@ function createEventModuleOptions(redis: RedisAccessor) {
     DataManagementModule,
     TenantModule,
     UserSafetyModule,
+    WorkspaceModule,
     FeaturedGalleriesModule,
     GallerySubscriptionModule,
     PushNotificationModule,

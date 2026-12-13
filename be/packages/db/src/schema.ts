@@ -213,6 +213,41 @@ export const tenantMemberships = pgTable(
   ],
 )
 
+/**
+ * 邀请制账号：管理员生成一次性链接，被邀请人打开后自行设置密码。
+ *
+ * 只存 token 的 sha256，数据库泄露也无法直接使用链接；同一租户同一邮箱
+ * 只允许存在一条「待接受」记录（部分唯一索引），重复邀请会覆盖旧链接，
+ * 旧链接立即失效。
+ */
+export const workspaceInvitations = pgTable(
+  'workspace_invitation',
+  {
+    id: snowflakeId,
+    tenantId: text('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    email: text('email').notNull(),
+    role: tenantMembershipRoleEnum('role').notNull().default('member'),
+    tokenHash: text('token_hash').notNull(),
+    invitedBy: text('invited_by')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp('expires_at', { mode: 'string' }).notNull(),
+    acceptedAt: timestamp('accepted_at', { mode: 'string' }),
+    acceptedBy: text('accepted_by').references(() => authUsers.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { mode: 'string' }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { mode: 'string' }).defaultNow().notNull(),
+  },
+  t => [
+    uniqueIndex('uq_workspace_invitation_token_hash').on(t.tokenHash),
+    uniqueIndex('uq_workspace_invitation_pending_email')
+      .on(t.tenantId, t.email)
+      .where(sql`${t.acceptedAt} is null`),
+    index('idx_workspace_invitation_tenant_created').on(t.tenantId, t.createdAt),
+  ],
+)
+
 export const gallerySubscriptions = pgTable(
   'gallery_subscription',
   {

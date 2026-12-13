@@ -1,8 +1,11 @@
 import { clsxm } from '@afilmory/utils'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useNavigate } from 'react-router'
 
 import { useAuthUserValue } from '~/atoms/auth'
+import type { SessionResponse } from '~/modules/auth/api/session'
+import { AUTH_SESSION_QUERY_KEY } from '~/modules/auth/api/session'
 import { useTenantPlanQuery } from '~/modules/billing'
 
 import { LanguageSwitcher } from './LanguageSwitcher'
@@ -19,7 +22,16 @@ const navigationTabs = [
 
 export function Header() {
   const user = useAuthUserValue()
-  const planQuery = useTenantPlanQuery({ enabled: Boolean(user) })
+  // `/billing/plan` 只对 owner 开放（后端 BillingController 是 @TenantRoles('owner')）。
+  // admin / member 请求它必然 403，而 coreApi 的 403 处理器会把整个后台判成无权限，
+  // 直接被弹到 /no-access。这里只在真正有权限时才发请求；enabled: false 只读缓存。
+  const sessionQuery = useQuery<SessionResponse | null>({
+    queryKey: AUTH_SESSION_QUERY_KEY,
+    enabled: false,
+  })
+  const canSeeBilling
+    = user?.role === 'superadmin' || sessionQuery.data?.requestedMembership?.role === 'owner'
+  const planQuery = useTenantPlanQuery({ enabled: Boolean(user) && canSeeBilling })
   const planLabel = planQuery.data?.plan?.name ?? planQuery.data?.plan?.planId ?? null
   const navigate = useNavigate()
   const { t } = useTranslation()
