@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { extname, resolve } from 'node:path'
 import process from 'node:process'
 
 import { BizException, ErrorCode } from '@core/errors'
@@ -15,6 +15,9 @@ export const SITE_LOGO_MAX_BYTES = 4 * 1024 * 1024
 
 /** 对外暴露的路由前缀，同时被 favicon 注入与前端预览复用。 */
 export const SITE_LOGO_ROUTE_PREFIX = '/site-assets/logo'
+
+/** PWA manifest 的固定地址：内容随配置变化，URL 不变（由 max-age 控制刷新）。 */
+export const SITE_MANIFEST_PATH = '/site-assets/site.webmanifest'
 
 const SUPPORTED_INPUT_FORMATS = new Set(['jpeg', 'png', 'webp', 'avif'])
 const HASH_PATTERN = /^[a-f0-9]{12}$/
@@ -40,12 +43,55 @@ const LOGO_VARIANTS = [
 const MASKABLE_SIZE = 512
 const MASKABLE_SAFE_AREA = 0.8
 
+/** favicon.ico 内嵌的几种尺寸：老浏览器/书签管理器只认这个文件 */
+const ICO_SIZES = [16, 32, 48] as const
+
+const CONTENT_TYPES: Record<string, string> = {
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+}
+
+export const SITE_LOGO_FAVICON_FILE = 'favicon.ico'
+
 export const SITE_LOGO_FILE_NAMES: ReadonlySet<string> = new Set([
   ...LOGO_VARIANTS.map(variant => variant.fileName),
   'maskable-512.png',
+  SITE_LOGO_FAVICON_FILE,
 ])
 
 const TRANSPARENT: Color = { r: 0, g: 0, b: 0, alpha: 0 }
+
+/**
+ * 把多张 PNG 封装成 ICO 容器。
+ *
+ * ICO 自 Vista 起支持直接内嵌 PNG 数据（而不是 BMP + AND 掩码），
+ * 因此不需要再做一遍像素转换，直接把 16/32/48 三档写进目录即可。
+ * 目录项里的宽高是单字节，256 用 0 表示——本函数只用于 ≤255 的尺寸。
+ */
+function buildIco(entries: ReadonlyArray<{ size: number, png: Buffer }>): Buffer {
+  const header = Buffer.alloc(6)
+  header.writeUInt16LE(0, 0) // reserved
+  header.writeUInt16LE(1, 2) // type: 1 = icon
+  header.writeUInt16LE(entries.length, 4)
+
+  const directory = Buffer.alloc(16 * entries.length)
+  let offset = header.byteLength + directory.byteLength
+
+  entries.forEach((entry, index) => {
+    const base = index * 16
+    directory.writeUInt8(entry.size >= 256 ? 0 : entry.size, base)
+    directory.writeUInt8(entry.size >= 256 ? 0 : entry.size, base + 1)
+    directory.writeUInt8(0, base + 2) // 调色板数量，真彩图为 0
+    directory.writeUInt8(0, base + 3) // reserved
+    directory.writeUInt16LE(1, base + 4) // color planes
+    directory.writeUInt16LE(32, base + 6) // bits per pixel
+    directory.writeUInt32LE(entry.png.byteLength, base + 8)
+    directory.writeUInt32LE(offset, base + 12)
+    offset += entry.png.byteLength
+  })
+
+  return Buffer.concat([header, directory, ...entries.map(entry => entry.png)])
+}
 
 export interface SiteLogoUploadResult {
   /** 可直接写入 `site.logoUrl` 的地址（512 尺寸，足够清晰且体积可控） */
@@ -126,6 +172,7 @@ export class SiteAssetService {
     await mkdir(directory, { recursive: true })
 
     const background = options.background?.trim() || '#ffffff'
+    const rendered = new Map<number, Buffer>()
 
     for (const variant of LOGO_VARIANTS) {
       const buffer = await this.renderVariant(input, variant.size, {
@@ -133,7 +180,20 @@ export class SiteAssetService {
         background,
       })
       await writeFile(resolve(directory, variant.fileName), buffer)
+      rendered.set(variant.size, buffer)
     }
+
+    // favicon.ico 让「保存到书签」「Windows 快捷方式」这类只认 /favicon.ico
+    // 的老客户端也能拿到正确图标，不至于掉回默认的蓝底相机。
+    const icoEntries = ICO_SIZES.map((size) => {
+      const png = rendered.get(size)
+      if (!png) {
+        throw new BizException(ErrorCode.COMMON_INTERNAL_SERVER_ERROR, { message: `图标生成失败：缺少 ${size}px 变体` })
+      }
+
+      return { size, png }
+    })
+    await writeFile(resolve(directory, SITE_LOGO_FAVICON_FILE), buildIco(icoEntries))
 
     const maskable = await this.renderMaskable(input, background)
     await writeFile(resolve(directory, 'maskable-512.png'), maskable)
@@ -154,20 +214,42 @@ export class SiteAssetService {
 
     try {
       const buffer = await readFile(resolve(logoDirectory(hash), fileName))
-      return { buffer, contentType: 'image/png' }
+      return { buffer, contentType: CONTENT_TYPES[extname(fileName)] ?? 'image/png' }
     }
     catch {
+      // .10 生成的目录里没有 favicon.ico。让它在第一次被请求时用现成的
+      // 16/32/48 补齐，而不是逼用户重传一遍图标。
+      if (fileName === SITE_LOGO_FAVICON_FILE) {
+        return await this.buildFaviconOnDemand(hash)
+      }
+
       return null
     }
   }
 
-  /** 上传产物是否已落盘（用于判断某个 logoUrl 能否派生多尺寸） */
-  hasGeneratedVariants(hash: string): boolean {
-    if (!HASH_PATTERN.test(hash)) {
-      return false
+  private async buildFaviconOnDemand(hash: string): Promise<SiteLogoAsset | null> {
+    const directory = logoDirectory(hash)
+    const entries: Array<{ size: number, png: Buffer }> = []
+
+    for (const size of ICO_SIZES) {
+      try {
+        entries.push({ size, png: await readFile(resolve(directory, `${size}.png`)) })
+      }
+      catch {
+        // 缺任意一档就放弃：宁可 404，也不要返回残缺的 ico
+        return null
+      }
     }
 
-    return existsSync(resolve(logoDirectory(hash), '512.png'))
+    const buffer = buildIco(entries)
+    try {
+      await writeFile(resolve(directory, SITE_LOGO_FAVICON_FILE), buffer)
+    }
+    catch {
+      // 只读卷（或宿主机权限不对）时仍然把结果返回给这次请求
+    }
+
+    return { buffer, contentType: 'image/x-icon' }
   }
 
   private async renderVariant(

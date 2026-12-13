@@ -1,8 +1,10 @@
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { SiteSettingService } from '@core/modules/configuration/site-setting/site-setting.service'
 import { injectable } from 'tsyringe'
 
+import { injectSiteIconLinks, injectSitePwaMeta } from './site-favicon'
 import type { StaticAssetDocument } from './static-asset.service'
 import { StaticAssetService } from './static-asset.service'
 import { StaticAssetHostService } from './static-asset-host.service'
@@ -37,7 +39,10 @@ const STATIC_DASHBOARD_ROOT_CANDIDATES = Array.from(
 
 @injectable()
 export class StaticDashboardService extends StaticAssetService {
-  constructor(private readonly staticAssetHostService: StaticAssetHostService) {
+  constructor(
+    private readonly staticAssetHostService: StaticAssetHostService,
+    private readonly siteSettingService: SiteSettingService,
+  ) {
     super({
       routeSegment: STATIC_DASHBOARD_ROUTE_SEGMENT,
       rootCandidates: STATIC_DASHBOARD_ROOT_CANDIDATES,
@@ -51,6 +56,17 @@ export class StaticDashboardService extends StaticAssetService {
 
   protected override async decorateDocument(document: StaticAssetDocument): Promise<void> {
     this.injectBasenameScript(document)
+
+    // 后台标签页 / 书签也用站点自己的图标，避免和前台割裂。
+    // 读取配置失败不能连累登录页加载，因此整体降级为「只注入 basename」。
+    try {
+      const siteConfig = await this.siteSettingService.getSiteConfig()
+      injectSiteIconLinks(document, siteConfig.logo)
+      injectSitePwaMeta(document, siteConfig)
+    }
+    catch (error) {
+      this.logger.warn('Failed to inject site icon into dashboard shell', { error })
+    }
   }
 
   private injectBasenameScript(document: StaticAssetDocument): void {

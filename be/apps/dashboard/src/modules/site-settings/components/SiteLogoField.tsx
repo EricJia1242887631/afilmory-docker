@@ -55,8 +55,13 @@ export interface SiteLogoFieldProps {
  * `{ type: 'slot', name: 'site-logo' }`，值仍然是 `site.logoUrl` 这个字符串，
  * 因此「改动检测 / 保存」沿用通用表单逻辑，无需额外状态。
  *
- * 三态展示：自定义图标 → 默认图标（作者头像）→ 占位。后两态用户无法直接
- * 从输入框看出来，所以预览区会一直显示「当前实际生效的图」并打上「默认」角标。
+ * 输入框的行为需要特别说明：`site.logoUrl` 为空时前台会用作者头像兜底，
+ * 但空输入框完全看不出「现在到底用的哪张图」，因此未配置时把作者头像地址
+ * **回显**到输入框里，让默认状态可见、可预览。
+ *
+ * 回显值只存在于 `draft`，不会写回表单值——一旦写回就会把作者头像的地址
+ * 快照进配置，之后作者换头像，站点图标反而不会跟着变。用户手动编辑后
+ * `draft` 才成为真正的输入值；失焦时若输入框为空，则重新回到「回显默认」。
  */
 export function SiteLogoField({ value, fallbackSrc, onChange }: SiteLogoFieldProps) {
   const { t } = useTranslation()
@@ -64,6 +69,8 @@ export function SiteLogoField({ value, fallbackSrc, onChange }: SiteLogoFieldPro
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [previewFailed, setPreviewFailed] = useState(false)
   const [localError, setLocalError] = useState<string | null>(null)
+  // null 表示「输入框跟着默认值走」，非 null 表示用户正在编辑的手输内容
+  const [draft, setDraft] = useState<string | null>(null)
 
   const trimmedValue = value.trim()
   const customSrc = normalizeLogoUrl(trimmedValue)
@@ -73,6 +80,15 @@ export function SiteLogoField({ value, fallbackSrc, onChange }: SiteLogoFieldPro
   const fallback = fallbackSrc?.trim() || null
   const effectiveSrc = customSrc ?? fallback
   const usingFallback = !hasCustom && Boolean(fallback)
+  // 用户手填的地址恰好就是作者头像：语义上仍然是「默认」，只是显式写了出来
+  const isDefaultValue = hasCustom
+    && fallback !== null
+    && normalizeLogoUrl(fallback) === customSrc
+
+  // 非空就原样回显（哪怕是脏数据），只有真正空值才回显默认地址：
+  // 把 "false" 藏起来换成头像，用户会以为配置里存的是头像地址。
+  const displayValue = draft ?? (trimmedValue.length > 0 ? value : (fallback ?? ''))
+  const showsDefaultInInput = draft === null && trimmedValue.length === 0 && Boolean(fallback)
 
   // 换了地址就重置预览失败标记，否则改完链接仍显示占位
   useEffect(() => {
@@ -82,6 +98,7 @@ export function SiteLogoField({ value, fallbackSrc, onChange }: SiteLogoFieldPro
   const uploadMutation = useMutation({
     mutationFn: async (file: File) => await uploadSiteLogo(file),
     onSuccess: (result) => {
+      setDraft(null)
       onChange(result.url)
       setLocalError(null)
       toast.success(t('site.logo.toast.uploaded'))
@@ -120,13 +137,30 @@ export function SiteLogoField({ value, fallbackSrc, onChange }: SiteLogoFieldPro
   }
 
   const handleReset = () => {
+    setDraft(null)
     onChange('')
     setLocalError(null)
     setPreviewFailed(false)
   }
 
+  const handleInput = (event: React.FormEvent<HTMLInputElement>) => {
+    const next = event.currentTarget.value
+    setDraft(next)
+    onChange(next)
+  }
+
+  // 输入框被清空时（而不是手动编辑成其它内容），回到「回显默认地址」的状态：
+  // 空值本身就是「用默认图标」，继续摆一个空框反而看不出到底生效了哪张图。
+  const handleBlur = (event: React.FocusEvent<HTMLInputElement>) => {
+    if (event.currentTarget.value.trim().length === 0) {
+      setDraft(null)
+    }
+  }
+
   const uploading = uploadMutation.isPending
   const showPreview = Boolean(effectiveSrc) && !previewFailed
+  const showDefaultBadge = (usingFallback || isDefaultValue) && showPreview
+  const isFallbackState = usingFallback || isDefaultValue
 
   return (
     <div className="space-y-3">
@@ -147,7 +181,7 @@ export function SiteLogoField({ value, fallbackSrc, onChange }: SiteLogoFieldPro
           ) : (
             <ImagePlus className="text-text-tertiary size-6" aria-hidden="true" />
           )}
-          {usingFallback && showPreview ? (
+          {showDefaultBadge ? (
             <span className="absolute top-0 right-0 rounded-bl-md bg-black/60 px-1 py-px text-[9px] leading-tight text-white/85">
               {t('site.logo.badge.default')}
             </span>
@@ -162,10 +196,10 @@ export function SiteLogoField({ value, fallbackSrc, onChange }: SiteLogoFieldPro
               ) : (
                 <Upload className="size-3.5" aria-hidden="true" />
               )}
-              {hasCustom ? t('site.logo.action.replace') : t('site.logo.action.upload')}
+              {hasCustom && !isDefaultValue ? t('site.logo.action.replace') : t('site.logo.action.upload')}
             </Button>
 
-            {hasCustom ? (
+            {hasCustom && !isDefaultValue ? (
               <Button
                 type="button"
                 variant="ghost"
@@ -197,12 +231,12 @@ export function SiteLogoField({ value, fallbackSrc, onChange }: SiteLogoFieldPro
           {localError ? <p className="text-red text-xs">{localError}</p> : null}
 
           <p className="text-text-tertiary text-xs">
-            {hasCustom
-              ? t('site.logo.status.custom')
-              : usingFallback
-                ? t('site.logo.status.fallback')
+            {isFallbackState
+              ? t('site.logo.status.fallback')
+              : hasCustom
+                ? t('site.logo.status.custom')
                 : t('site.logo.status.placeholder')}
-            {usingFallback ? (
+            {isFallbackState ? (
               <>
                 {' '}
                 <Link to="/settings/user" className="text-accent hover:underline">
@@ -216,18 +250,30 @@ export function SiteLogoField({ value, fallbackSrc, onChange }: SiteLogoFieldPro
             <label htmlFor={inputId} className="text-text-secondary text-xs">
               {t('site.logo.url.label')}
             </label>
-            <Input
-              id={inputId}
-              value={value}
-              onInput={event => onChange(event.currentTarget.value)}
-              placeholder={t('site.logo.url.placeholder')}
-              autoComplete="off"
-              spellCheck={false}
-              className={clsxm(
-                'border-fill-tertiary/50 bg-background focus:border-accent/40',
-                hasInvalidValue && 'border-red/60',
-              )}
-            />
+            <div className="relative">
+              <Input
+                id={inputId}
+                value={displayValue}
+                onInput={handleInput}
+                onBlur={handleBlur}
+                placeholder={t('site.logo.url.placeholder')}
+                autoComplete="off"
+                spellCheck={false}
+                className={clsxm(
+                  'border-fill-tertiary/50 bg-background focus:border-accent/40',
+                  hasInvalidValue && 'border-red/60',
+                  showsDefaultInInput && 'text-text-secondary pr-16',
+                )}
+              />
+              {showsDefaultInInput ? (
+                <span className="text-text-tertiary pointer-events-none absolute inset-y-0 right-2 flex items-center text-[10px]">
+                  {t('site.logo.badge.default-source')}
+                </span>
+              ) : null}
+            </div>
+            {showsDefaultInInput ? (
+              <p className="text-text-tertiary text-[11px]">{t('site.logo.url.default-hint')}</p>
+            ) : null}
           </div>
         </div>
       </div>
@@ -238,6 +284,8 @@ export function SiteLogoField({ value, fallbackSrc, onChange }: SiteLogoFieldPro
           {hasCustom ? t('site.logo.preview.failed') : t('site.logo.preview.fallback-failed')}
         </p>
       ) : null}
+
+      <p className="text-text-tertiary text-[11px]">{t('site.logo.hint.assets')}</p>
 
       <input
         ref={fileInputRef}

@@ -4,12 +4,12 @@ import { fileURLToPath } from 'node:url'
 import type { PhotoManifestItem } from '@afilmory/builder'
 import { escapeJsonForScript } from '@afilmory/utils/escape-json-for-script'
 import { SiteSettingService } from '@core/modules/configuration/site-setting/site-setting.service'
-import { normalizeSiteLogoUrl } from '@core/modules/configuration/site-setting/site-logo-url'
 import { ManifestService } from '@core/modules/content/manifest/manifest.service'
 import type { Context } from 'hono'
 import { DOMParser } from 'linkedom'
 import { injectable } from 'tsyringe'
 
+import { injectSiteIconLinks, injectSitePwaMeta } from './site-favicon'
 import type { StaticAssetDocument } from './static-asset.service'
 import { StaticAssetService } from './static-asset.service'
 import { StaticAssetHostService } from './static-asset-host.service'
@@ -50,51 +50,6 @@ const STATIC_WEB_ASSET_LINK_RELS = [
   'manifest',
 ]
 
-/** 需要整体替换的 link 族：重复注入会导致浏览器继续使用第一条（旧图标） */
-const FAVICON_LINK_RELS = new Set([
-  'icon',
-  'shortcut icon',
-  'apple-touch-icon',
-  'apple-touch-icon-precomposed',
-  'mask-icon',
-  'manifest',
-])
-
-const DEFAULT_FAVICON_LINKS: ReadonlyArray<Record<string, string>> = [
-  { rel: 'apple-touch-icon', sizes: '180x180', href: '/static/web/apple-touch-icon.png' },
-  { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/static/web/favicon-32x32.png' },
-  { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/static/web/favicon-16x16.png' },
-  { rel: 'manifest', href: '/static/web/site.webmanifest' },
-  { rel: 'shortcut icon', href: '/static/web/favicon.ico' },
-]
-
-const UPLOADED_LOGO_PATTERN = /^\/site-assets\/logo\/([a-f0-9]{12})\//
-
-function buildFaviconLinkEntries(logoUrl?: string | null): ReadonlyArray<Record<string, string>> {
-  // 无效地址（含历史脏数据 "false"）按「未配置」处理，避免注入 href="false" 的 404 图标
-  const normalized = normalizeSiteLogoUrl(logoUrl)
-  if (!normalized) {
-    return DEFAULT_FAVICON_LINKS
-  }
-
-  const uploaded = UPLOADED_LOGO_PATTERN.exec(normalized)
-  if (uploaded) {
-    const base = `/site-assets/logo/${uploaded[1]}`
-    return [
-      { rel: 'icon', type: 'image/png', sizes: '32x32', href: `${base}/32.png` },
-      { rel: 'icon', type: 'image/png', sizes: '16x16', href: `${base}/16.png` },
-      { rel: 'apple-touch-icon', sizes: '180x180', href: `${base}/180.png` },
-      { rel: 'manifest', href: `${base}/site.webmanifest` },
-    ]
-  }
-
-  // 手填外链：服务端无法派生多尺寸，直接交给浏览器按需缩放。
-  return [
-    { rel: 'icon', href: normalized },
-    { rel: 'apple-touch-icon', href: normalized },
-  ]
-}
-
 type TenantSiteConfig = Awaited<ReturnType<SiteSettingService['getSiteConfig']>>
 
 @injectable()
@@ -121,7 +76,8 @@ export class StaticWebService extends StaticAssetService {
     const siteConfig = await this.siteSettingService.getSiteConfig()
     this.injectConfigScript(document, siteConfig)
     this.injectSiteMetadata(document, siteConfig)
-    this.injectFaviconLinks(document, siteConfig.logo)
+    injectSiteIconLinks(document, siteConfig.logo)
+    injectSitePwaMeta(document, siteConfig)
     await this.injectManifestScript(document)
   }
 
@@ -155,7 +111,8 @@ export class StaticWebService extends StaticAssetService {
         image: `${origin}/og/${photo.id}`,
         url: `${origin}/${photo.id}`,
       })
-      this.injectFaviconLinks(document, siteConfig.logo)
+      injectSiteIconLinks(document, siteConfig.logo)
+      injectSitePwaMeta(document, siteConfig)
 
       const serialized = document.documentElement.outerHTML
       return this.createManualHtmlResponse(serialized, headers, 200)
@@ -191,7 +148,8 @@ export class StaticWebService extends StaticAssetService {
         image: `${origin}/og`,
         url: origin,
       })
-      this.injectFaviconLinks(document, siteConfig.logo)
+      injectSiteIconLinks(document, siteConfig.logo)
+      injectSitePwaMeta(document, siteConfig)
 
       const serialized = document.documentElement.outerHTML
       return this.createManualHtmlResponse(serialized, headers, 200)
@@ -340,35 +298,6 @@ export class StaticWebService extends StaticAssetService {
       element.setAttribute(attributeName, key)
       element.setAttribute('content', content)
       document.head?.append(element)
-    }
-  }
-
-  /**
-   * 注入 favicon / PWA 相关 link。
-   *
-   * 上游实现是「rel 与 href 完全一致才跳过，否则追加」，而构建产物 index.html
-   * 里本来就带 `<link rel="icon" href="/static/web/favicon-32x32.png">`。一旦站点
-   * 配置了自定义图标，href 不同 → 追加一条新的，浏览器仍取第一条 → 表现为
-   * 「后台换了图标但浏览器标签页不变」。所以这里改成先移除同族 link 再注入。
-   */
-  private injectFaviconLinks(document: StaticAssetDocument, logoUrl?: string | null): void {
-    if (!document.head) {
-      return
-    }
-
-    for (const link of Array.from(document.head.querySelectorAll('link'))) {
-      const rel = (link.getAttribute('rel') ?? '').trim().toLowerCase()
-      if (FAVICON_LINK_RELS.has(rel)) {
-        link.remove()
-      }
-    }
-
-    for (const linkAttrs of buildFaviconLinkEntries(logoUrl)) {
-      const linkElement = document.createElement('link')
-      for (const [name, value] of Object.entries(linkAttrs)) {
-        linkElement.setAttribute(name, value)
-      }
-      document.head.append(linkElement)
     }
   }
 
