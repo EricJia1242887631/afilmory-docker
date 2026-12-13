@@ -35,6 +35,12 @@ echo "[core] Ensuring MinIO bucket '${MINIO_BUCKET}' exists..."
 mcli alias set local http://127.0.0.1:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null 2>&1 || true
 mcli mb --ignore-existing "local/${MINIO_BUCKET}" >/dev/null 2>&1 || true
 
+# 缩略图/原图是浏览器直接向 MinIO 发起的 GET，桶保持私有会返回 403。
+# 相册本身是"知道地址就能看"的展示型站点，这里放开匿名读（不放开写/删）。
+echo "[core] Granting anonymous read on bucket '${MINIO_BUCKET}'..."
+mcli anonymous set download "local/${MINIO_BUCKET}" >/dev/null 2>&1 \
+  || echo "[core] WARN: 无法设置匿名读策略，图片可能返回 403。"
+
 export HOSTNAME="0.0.0.0"
 export PORT="1841"
 export NODE_ENV="production"
@@ -47,6 +53,25 @@ export AFILMORY_MINIO_BUCKET="${MINIO_BUCKET}"
 export AFILMORY_MINIO_ACCESS_KEY="${MINIO_ROOT_USER:-minioadmin}"
 export AFILMORY_MINIO_SECRET_KEY="${MINIO_ROOT_PASSWORD}"
 export AFILMORY_MINIO_REGION="us-east-1"
+
+# 浏览器拿到的照片 URL 由「对外地址 + 桶名 + 对象键」拼成。
+# endpoint 只能是容器内部的 127.0.0.1:9000，绝不能泄漏给浏览器，
+# 否则 <img src="http://127.0.0.1:9000/..."> 会去请求用户自己的电脑。
+# 未显式指定时按 BETTER_AUTH_URL 的主机名 + 9000 推导，例如
+# http://192.168.1.3:1841 → http://192.168.1.3:9000
+if [ -z "${AFILMORY_MINIO_PUBLIC_ENDPOINT:-}" ] && [ -n "${BETTER_AUTH_URL:-}" ]; then
+  _minio_host="$(printf '%s' "$BETTER_AUTH_URL" \
+    | sed -E 's#^[A-Za-z][A-Za-z0-9+.-]*://##' \
+    | sed -E 's#/.*$##' \
+    | sed -E 's#:[0-9]+$##')"
+  if [ -n "${_minio_host}" ]; then
+    export AFILMORY_MINIO_PUBLIC_ENDPOINT="http://${_minio_host}:${AFILMORY_MINIO_PUBLIC_PORT:-9000}"
+  fi
+fi
+
+if [ -n "${AFILMORY_MINIO_PUBLIC_ENDPOINT:-}" ]; then
+  echo "[core] MinIO public endpoint=${AFILMORY_MINIO_PUBLIC_ENDPOINT}（请确保该端口已映射到宿主机）"
+fi
 
 # BETTER_AUTH_URL 是登录会话 Cookie 的信任来源，务必设置为「实际访问的地址」。
 # 通过 HTTP（非 HTTPS）访问时，若不设置该变量，better-auth 在 production 模式下
