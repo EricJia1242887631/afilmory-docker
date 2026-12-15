@@ -91,9 +91,9 @@ export function Component() {
   if (shouldRedirect) {
     return (
       <div className="relative flex min-h-dvh flex-1 flex-col">
-        <div className="bg-background flex flex-1 items-center justify-center">
-          <LinearBorderContainer>
-            <div className="bg-background-tertiary w-[600px] p-10">
+        <div className="bg-background flex flex-1 items-center justify-center px-4 py-8">
+          <LinearBorderContainer className="w-full max-w-[600px]">
+            <div className="bg-background-tertiary w-full p-6 sm:p-10">
               <div className="space-y-5">
                 <h1 className="text-text text-2xl font-semibold">Redirecting to the root portal</h1>
                 <p className="text-text-secondary text-sm">
@@ -147,12 +147,12 @@ export function Component() {
 
   return (
     <div className="relative flex min-h-dvh flex-1 flex-col">
-      <div className="bg-background flex flex-1 items-center justify-center">
-        <LinearBorderContainer>
-          <form onSubmit={handleSubmit} className="bg-background-tertiary relative w-[600px]">
-            <div className="space-y-8 p-10">
+      <div className="bg-background flex flex-1 items-center justify-center px-4 py-8">
+        <LinearBorderContainer className="w-full max-w-[600px]">
+          <form onSubmit={handleSubmit} className="bg-background-tertiary relative w-full">
+            <div className="space-y-8 p-6 sm:p-10">
               <header className="space-y-2">
-                <h1 className="text-text text-3xl font-bold">Root Administrator Login</h1>
+                <h1 className="text-text text-2xl font-bold sm:text-3xl">Root Administrator Login</h1>
                 <p className="text-text-secondary text-sm">
                   Use the credentials that were generated during the first deployment to manage global system settings
                   and infrastructure.

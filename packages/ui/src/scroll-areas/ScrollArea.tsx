@@ -91,7 +91,7 @@ const Viewport = ({
       {...rest}
       ref={ref}
       tabIndex={focusable ? -1 : void 0}
-      className={clsxm('block size-full', mask && 'mask-scroller', className)}
+      className={clsxm('block min-h-0 w-full flex-1', mask && 'mask-scroller', className)}
     />
   )
 }
@@ -105,7 +105,7 @@ const Root = ({
 }: React.ComponentPropsWithoutRef<typeof ScrollAreaBase.Root> & {
   ref?: React.Ref<React.ElementRef<typeof ScrollAreaBase.Root> | null>
 }) => (
-  <ScrollAreaBase.Root {...rest} scrollHideDelay={0} ref={forwardedRef} className={clsxm('overflow-hidden', className)}>
+  <ScrollAreaBase.Root {...rest} scrollHideDelay={0} ref={forwardedRef} className={clsxm('flex flex-col overflow-hidden', className)}>
     {children}
     <Corner />
   </ScrollAreaBase.Root>

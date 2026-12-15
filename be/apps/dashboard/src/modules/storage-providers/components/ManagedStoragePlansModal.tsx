@@ -119,7 +119,7 @@ export const ManagedStoragePlansModal: ModalComponent<ManagedStoragePlansModalPr
   }
 
   return (
-    <div className="flex h-full max-h-[85vh] flex-col">
+    <div className="flex min-h-0 w-full flex-1 flex-col">
       <DialogHeader>
         <DialogTitle className="text-lg font-semibold leading-none tracking-tight">
           {t(reason === 'quota-exceeded' ? managedStorageI18nKeys.quotaTitle : managedStorageI18nKeys.title)}
@@ -131,7 +131,7 @@ export const ManagedStoragePlansModal: ModalComponent<ManagedStoragePlansModalPr
         </DialogDescription>
       </DialogHeader>
 
-      <div className="mt-6 space-y-4">
+      <div className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1 sm:mt-6">
         {plansQuery.isLoading ? (
           <div className="grid gap-5 md:grid-cols-2">
             {Array.from({ length: 2 }, (_, index) => `skeleton-${index}`).map(key => (
@@ -151,7 +151,7 @@ export const ManagedStoragePlansModal: ModalComponent<ManagedStoragePlansModalPr
             {t(managedStorageI18nKeys.empty)}
           </div>
         ) : (
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 md:gap-5">
             {plansQuery.data.availablePlans.map(plan => (
               <PlanCard
                 key={plan.id}
@@ -175,7 +175,7 @@ export const ManagedStoragePlansModal: ModalComponent<ManagedStoragePlansModalPr
   )
 }
 
-ManagedStoragePlansModal.contentClassName = 'w-[700px] max-w-[85vw]'
+ManagedStoragePlansModal.contentClassName = 'flex w-[min(700px,calc(100vw-1rem))] max-w-none max-h-[calc(100dvh-1rem)] flex-col overflow-hidden'
 function PlanCard({
   plan,
   isCurrent,

@@ -18,11 +18,11 @@ export const PhotoUploadConfirmModal: ModalComponent<PhotoUploadConfirmModalProp
 }) => {
   return (
     <PhotoUploadStoreProvider files={files} availableTags={availableTags} onUpload={onUpload} onClose={dismiss}>
-      <div className="flex max-h-[80vh] w-full flex-col gap-5 min-w-0">
+      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-4">
         <PhotoUploadSteps />
       </div>
     </PhotoUploadStoreProvider>
   )
 }
 
-PhotoUploadConfirmModal.contentClassName = 'w-[min(520px,92vw)]'
+PhotoUploadConfirmModal.contentClassName = 'flex w-[min(520px,calc(100vw-1rem))] max-h-[calc(100dvh-1rem)] flex-col overflow-hidden'

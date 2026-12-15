@@ -64,7 +64,7 @@ export const CleanupModal: ModalComponent = ({ dismiss }) => {
   }
 
   return (
-    <div className="flex max-h-[80vh] flex-col gap-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
       <DialogHeader>
         <DialogTitle>{t('superadmin.cleanup.title')}</DialogTitle>
         <DialogDescription>
@@ -210,13 +210,13 @@ export const CleanupModal: ModalComponent = ({ dismiss }) => {
             </div>
           ) : null}
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-text-tertiary text-xs">
               {t('superadmin.cleanup.cutoff')}
               {': '}
               {data ? new Date(data.cutoff).toLocaleDateString() : '—'}
             </span>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="secondary" onClick={dismiss}>
                 {t('superadmin.cleanup.cancel')}
               </Button>
@@ -238,7 +238,7 @@ export const CleanupModal: ModalComponent = ({ dismiss }) => {
   )
 }
 
-CleanupModal.contentClassName = 'max-w-6xl w-[94vw]'
+CleanupModal.contentClassName = 'flex w-[min(1152px,calc(100vw-1rem))] max-w-6xl max-h-[calc(100dvh-1rem)] flex-col overflow-hidden'
 
 const KB = 1024
 const MB = KB * 1024

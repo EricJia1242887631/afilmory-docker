@@ -16,10 +16,10 @@ const MIN_PASSWORD_LENGTH = 8
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-dvh flex-1 flex-col">
-      <div className="bg-background flex flex-1 items-center justify-center px-4 py-10">
-        <LinearBorderContainer>
-          <div className="bg-background-tertiary relative w-[600px] max-w-[92vw]">
-            <div className="p-10">{children}</div>
+      <div className="bg-background flex flex-1 items-center justify-center px-4 py-8">
+        <LinearBorderContainer className="w-full max-w-[600px]">
+          <div className="bg-background-tertiary relative w-full">
+            <div className="p-6 sm:p-10">{children}</div>
           </div>
         </LinearBorderContainer>
       </div>

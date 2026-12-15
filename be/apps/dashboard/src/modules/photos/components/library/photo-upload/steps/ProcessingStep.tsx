@@ -16,16 +16,16 @@ export function ProcessingStep() {
   const abortCurrent = usePhotoUploadStore((state) => state.abortCurrent)
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
+      <div className="shrink-0 space-y-2">
         <h2 className="text-text text-lg font-semibold">服务器处理进行中</h2>
         <p className="text-text-tertiary text-sm">已完成文件上传，正在同步元数据和缩略图，请稍候。</p>
       </div>
-      <ScrollArea rootClassName="h-[calc(100vh-23rem)] -mx-4" viewportClassName="px-4">
+      <ScrollArea rootClassName="min-h-0 flex-1 -mx-4" viewportClassName="px-4">
         <ProcessingPanel state={processingState} logs={processingLogs} />
       </ScrollArea>
 
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex shrink-0 items-center justify-end gap-2">
         <Button
           type="button"
           variant="ghost"

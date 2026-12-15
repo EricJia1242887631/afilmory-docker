@@ -96,9 +96,9 @@ export function ProviderEditModal({
   if (!formData) return null
 
   return (
-    <div className="flex h-full max-h-[85vh] flex-col">
+    <div className="flex min-h-0 w-full flex-1 flex-col">
       {/* Header */}
-      <div className="relative shrink-0 space-y-3 px-6 pt-6">
+      <div className="relative shrink-0 space-y-3 px-4 pt-5 sm:px-6 sm:pt-6">
         <div className="flex items-start gap-3">
           <div
             className={clsxm(
@@ -125,13 +125,13 @@ export function ProviderEditModal({
       </div>
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-hidden">
-        <ScrollArea rootClassName="h-full" viewportClassName="h-full">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <ScrollArea rootClassName="min-h-0 flex-1" viewportClassName="h-full">
           <m.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={Spring.presets.smooth}
-            className="space-y-6 px-6 py-4"
+            className="space-y-4 px-4 py-4 sm:space-y-6 sm:px-6"
           >
             {/* Basic Information */}
             <div className="space-y-4">
@@ -233,11 +233,11 @@ export function ProviderEditModal({
       </div>
 
       {/* Footer */}
-      <div className="relative shrink-0 px-6 pt-4 pb-6">
+      <div className="relative shrink-0 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-6">
         <LinearDivider className="absolute top-0 right-0 left-0" />
         {isNewProvider ? (
           // Add mode: Simple cancel + create actions
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <Button
               type="button"
               onClick={dismiss}
@@ -254,7 +254,7 @@ export function ProviderEditModal({
           </div>
         ) : (
           // Edit mode: Delete + cancel + set active + save
-          <div className="flex items-center justify-end gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-3">
             <Button type="button" onClick={handleSave} disabled={!isDirty} variant="primary" size="sm">
               <Save className="mr-2 h-3.5 w-3.5" />
               <span>{t(storageProvidersI18nKeys.actions.save)}</span>
@@ -267,17 +267,4 @@ export function ProviderEditModal({
 }
 
 // Configure modal content
-ProviderEditModal.contentClassName = 'max-w-2xl w-[95vw] max-h-[90vh] p-0'
-ProviderEditModal.contentProps = {
-  style: {
-    maxHeight: '90vh',
-  },
-}
-
-// Configure modal content
-ProviderEditModal.contentClassName = 'max-w-2xl w-[95vw] max-h-[90vh] p-0'
-ProviderEditModal.contentProps = {
-  style: {
-    maxHeight: '90vh',
-  },
-}
+ProviderEditModal.contentClassName = 'flex w-[min(42rem,calc(100vw-1rem))] max-w-2xl max-h-[calc(100dvh-1rem)] flex-col overflow-hidden p-0'

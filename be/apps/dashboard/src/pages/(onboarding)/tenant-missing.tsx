@@ -18,12 +18,12 @@ export function Component() {
 
   return (
     <div className="relative flex min-h-dvh flex-1 flex-col">
-      <div className="bg-background flex flex-1 items-center justify-center">
-        <LinearBorderContainer>
-          <div className="bg-background-tertiary relative w-[600px]">
-            <div className="p-12">
+      <div className="bg-background flex flex-1 items-center justify-center px-4 py-8">
+        <LinearBorderContainer className="w-full max-w-[600px]">
+          <div className="bg-background-tertiary relative w-full">
+            <div className="p-6 sm:p-12">
               <m.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={Spring.presets.smooth}>
-                <h1 className="text-text mb-4 text-3xl font-bold">Workspace unavailable</h1>
+                <h1 className="text-text mb-4 text-2xl font-bold sm:text-3xl">Workspace unavailable</h1>
                 <p className="text-text-secondary mb-6 text-base leading-relaxed">
                   We couldn&apos;t find an active workspace for this address. The workspace may have been removed, or
                   the link might be incorrect. If you&apos;re trying to access your organization&apos;s dashboard, check

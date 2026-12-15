@@ -52,10 +52,10 @@ export function SuperAdminUserManager() {
         </LinearBorderPanel>
       ) : null}
       <UserStats stats={query.data?.stats} />
-      <LinearBorderPanel className="bg-background-secondary p-6">
+      <LinearBorderPanel className="bg-background-secondary p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative w-64">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
+            <div className="relative w-full sm:w-64">
               <SearchIcon className="text-text-tertiary pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
               <Input
                 className="pl-9"
@@ -65,7 +65,7 @@ export function SuperAdminUserManager() {
               />
             </div>
             <Select value={status} onValueChange={value => setStatus(value as typeof status)}>
-              <SelectTrigger className="w-36">
+              <SelectTrigger className="w-full min-w-0 flex-1 sm:w-36 sm:flex-none">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -79,7 +79,7 @@ export function SuperAdminUserManager() {
               value={commercialStatus}
               onValueChange={value => setCommercialStatus(value as typeof commercialStatus)}
             >
-              <SelectTrigger className="w-44">
+              <SelectTrigger className="w-full min-w-0 flex-1 sm:w-44 sm:flex-none">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

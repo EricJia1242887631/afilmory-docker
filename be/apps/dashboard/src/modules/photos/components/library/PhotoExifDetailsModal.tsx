@@ -394,7 +394,7 @@ export const PhotoExifDetailsModal: ModalComponent<PhotoExifDetailsModalProps> =
   const hasExif = manifest.exif !== null
 
   return (
-    <div className="flex max-h-[80vh] w-full flex-col gap-4">
+    <div className="flex max-h-[calc(100dvh-2rem)] min-h-0 w-full flex-col gap-4">
       <DialogHeader>
         <DialogTitle>{manifest.title || manifest.id}</DialogTitle>
         <DialogDescription>
@@ -404,9 +404,9 @@ export const PhotoExifDetailsModal: ModalComponent<PhotoExifDetailsModalProps> =
 
       <LinearDivider />
 
-      <div className="relative flex-1 pr-1 -mx-6 -mb-6">
+      <div className="relative -mx-4 -mb-4 flex min-h-0 flex-1 flex-col pr-1 sm:-mx-6 sm:-mb-6">
         {hasExif ? (
-          <ScrollArea rootClassName="h-[60vh]" viewportClassName="px-6 pb-6">
+          <ScrollArea rootClassName="min-h-0 flex-1" viewportClassName="px-4 pb-4 sm:px-6 sm:pb-6">
             <div className="space-y-6">
               {sections.map((section) => (
                 <section key={section.title}>
@@ -433,4 +433,4 @@ export const PhotoExifDetailsModal: ModalComponent<PhotoExifDetailsModalProps> =
   )
 }
 
-PhotoExifDetailsModal.contentClassName = clsxm('w-[min(640px,95vw)] p-6')
+PhotoExifDetailsModal.contentClassName = clsxm('flex w-[min(640px,calc(100vw-1rem))] max-h-[calc(100dvh-1rem)] flex-col overflow-hidden p-4 sm:p-6')

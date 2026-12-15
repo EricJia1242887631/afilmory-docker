@@ -334,7 +334,7 @@ export function PhotoLibraryGrid() {
   }
   else {
     content = (
-      <div className="lg:mx-[calc(calc((3rem+100vw)-(var(--container-7xl)))*-1/2)] -mx-2 lg:mt-0 mt-12 p-1">
+      <div className="lg:mx-[calc(calc((3rem+100vw)-(var(--container-7xl)))*-1/2)] -mx-2 p-1">
         <Masonry
           items={sortedAssets}
           columnGutter={8}
@@ -361,7 +361,7 @@ export function PhotoLibraryGrid() {
 
   return (
     <div className="space-y-3 relative">
-      <div className="flex flex-wrap items-center justify-end gap-2 text-xs absolute lg:translate-y-[-50px] -translate-y-10 -translate-x-2 lg:translate-x-0 lg:right-30">
+      <div className="flex flex-wrap items-center justify-end gap-2 text-xs">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button

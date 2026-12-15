@@ -1,4 +1,4 @@
-import { Button, ScrollArea } from '@afilmory/ui'
+import { Button } from '@afilmory/ui'
 import { Spring } from '@afilmory/utils'
 import { Aperture, Film, ImageOff, X } from 'lucide-react'
 import { m } from 'motion/react'
@@ -86,7 +86,7 @@ export function UploadFileList({ entries, overallProgress, onRemoveEntry }: Uplo
         />
       </div>
 
-      <ScrollArea rootClassName="h-60 mt-4 -mx-3" viewportClassName="px-3">
+      <div className="mt-4">
         <m.ul
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
@@ -94,7 +94,7 @@ export function UploadFileList({ entries, overallProgress, onRemoveEntry }: Uplo
           className="divide-fill-tertiary/30"
         >
           {entries.map(entry => (
-            <li key={entry.id} className="text-text-secondary flex items-center gap-3 px-2 py-2 text-sm">
+            <li key={entry.id} className="text-text-secondary flex min-w-0 items-center gap-2 px-2 py-2 text-sm sm:gap-3">
               <UploadEntryThumbnail entry={entry} />
               <div className="flex-1 min-w-0">
                 <span className="truncate block" title={entry.name}>
@@ -144,7 +144,7 @@ export function UploadFileList({ entries, overallProgress, onRemoveEntry }: Uplo
             </li>
           ))}
         </m.ul>
-      </ScrollArea>
+      </div>
     </div>
   )
 }

@@ -317,7 +317,7 @@ export function WorkspaceMembersPanel() {
           <p className="text-text-tertiary mt-1 text-xs">{t('members.invite.description')}</p>
 
           <div className="mt-4 flex flex-wrap items-end gap-3">
-            <div className="min-w-[220px] flex-1">
+            <div className="min-w-0 flex-1 basis-full sm:min-w-[220px] sm:basis-auto">
               <label htmlFor="invite-email" className="text-text-secondary mb-1.5 block text-xs">
                 {t('members.invite.email-label')}
               </label>

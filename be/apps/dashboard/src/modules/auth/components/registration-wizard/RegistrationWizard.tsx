@@ -518,10 +518,10 @@ export const RegistrationWizard: FC = () => {
   const disableNextButton = REGISTRATION_STEPS[currentStepIndex].id === 'login' && !authUser
 
   return (
-    <div className="bg-background flex min-h-screen flex-col items-center justify-center px-4 py-10">
-      <LinearBorderContainer className="bg-background-tertiary h-[85vh] w-full max-w-5xl">
-        <div className="grid h-full lg:grid-cols-[280px_1fr]">
-          <div className="relative h-full">
+    <div className="bg-background flex min-h-dvh flex-col items-center justify-center px-4 py-6 sm:py-10">
+      <LinearBorderContainer className="bg-background-tertiary h-[85dvh] w-full max-w-5xl">
+        <div className="grid h-full w-full min-w-0 lg:grid-cols-[280px_1fr]">
+          <div className="relative hidden h-full lg:block">
             <div className="via-text/20 absolute top-0 right-0 bottom-0 w-[0.5px] bg-linear-to-b from-transparent to-transparent" />
             <RegistrationSidebar
               currentStepIndex={currentStepIndex}
@@ -530,7 +530,7 @@ export const RegistrationWizard: FC = () => {
             />
           </div>
 
-          <main className="flex h-full w-[700px] flex-col">
+          <main className="flex h-full w-full min-w-0 flex-col">
             <div className="shrink-0">
               <RegistrationHeader currentStepIndex={currentStepIndex} />
               <div className="via-text/20 h-[0.5px] bg-linear-to-r from-transparent to-transparent" />
@@ -538,7 +538,7 @@ export const RegistrationWizard: FC = () => {
 
             <div className="relative flex h-0 flex-1">
               <ScrollArea rootClassName="absolute! inset-0 h-full w-full">
-                <section ref={contentRef} className="p-12" onKeyDown={handleKeyDown}>
+                <section ref={contentRef} className="p-4 sm:p-8 lg:p-12" onKeyDown={handleKeyDown}>
                   {StepComponent}
                 </section>
               </ScrollArea>

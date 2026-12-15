@@ -46,4 +46,4 @@ export const BillingPlanUpgradeModal: ModalComponent<{ reason?: BillingPlanUpgra
   )
 }
 
-BillingPlanUpgradeModal.contentClassName = 'w-[520px] max-w-[92vw]'
+BillingPlanUpgradeModal.contentClassName = 'w-[min(520px,calc(100vw-1rem))] max-h-[calc(100dvh-1rem)] overflow-y-auto'

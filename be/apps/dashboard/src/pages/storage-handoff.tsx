@@ -238,7 +238,7 @@ export function Component() {
 
 function HandoffShell({ children }: { children: ReactNode }) {
   return (
-    <main className="bg-background min-h-screen px-4 py-12 sm:px-8">
+    <main className="bg-background min-h-dvh px-4 py-8 sm:px-8 sm:py-12">
       <div className="mx-auto max-w-5xl">{children}</div>
     </main>
   )

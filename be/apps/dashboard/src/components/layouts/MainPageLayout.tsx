@@ -78,13 +78,13 @@ function MainPageLayoutBase({ title, description, actions, footer, children }: M
         <header className="relative flex flex-col gap-3 sm:gap-4 md:flex-row md:items-start md:justify-between">
           {/* Linear gradient borders */}
 
-          <div className="relative space-y-1 sm:space-y-1.5">
-            <h1 className="text-text text-xl sm:text-2xl font-semibold">{title}</h1>
-            {description ? <p className="text-text-secondary text-xs sm:text-sm">{description}</p> : null}
+          <div className="min-w-0 space-y-1 sm:space-y-1.5">
+            <h1 className="text-text text-xl font-semibold break-words sm:text-2xl">{title}</h1>
+            {description ? <p className="text-text-secondary text-xs break-words sm:text-sm">{description}</p> : null}
           </div>
 
           {showHeaderActions ? (
-            <div className="flex flex-wrap items-center gap-2 md:justify-end absolute md:translate-y-0 -translate-y-1 right-0 md:relative">
+            <div className="flex w-full flex-wrap items-center gap-2 md:w-auto md:shrink-0 md:justify-end">
               {actions}
               <div ref={assignActionsContainer} className="flex flex-wrap items-center gap-2" />
             </div>

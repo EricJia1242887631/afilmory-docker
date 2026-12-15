@@ -56,12 +56,12 @@ export function Component() {
 
   return (
     <div className="relative flex min-h-dvh flex-1 flex-col">
-      <div className="bg-background flex flex-1 items-center justify-center">
-        <LinearBorderContainer>
-          <div className="bg-background-tertiary relative w-[600px]">
-            <div className="p-10">
+      <div className="bg-background flex flex-1 items-center justify-center px-4 py-8">
+        <LinearBorderContainer className="w-full max-w-[600px]">
+          <div className="bg-background-tertiary relative w-full">
+            <div className="p-6 sm:p-10">
               <div className="mb-8">
-                <h1 className="text-text mb-2 text-3xl font-bold">{t('auth.login.title')}</h1>
+                <h1 className="text-text mb-2 text-2xl font-bold sm:text-3xl">{t('auth.login.title')}</h1>
                 <p className="text-text-secondary text-sm">{t('auth.login.description')}</p>
               </div>
 

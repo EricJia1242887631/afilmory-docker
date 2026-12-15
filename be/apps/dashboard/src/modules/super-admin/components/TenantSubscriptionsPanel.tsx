@@ -202,10 +202,10 @@ export function TenantSubscriptionsPanel() {
   }
 
   return (
-    <LinearBorderPanel className="p-6 bg-background-secondary flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-[200px]">
+    <LinearBorderPanel className="flex flex-col gap-4 bg-background-secondary p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
+          <div className="w-full sm:w-[200px]">
             <Select
               value={status}
               onValueChange={(val) => {
@@ -225,7 +225,7 @@ export function TenantSubscriptionsPanel() {
               </SelectContent>
             </Select>
           </div>
-          <div className="w-[240px] relative">
+          <div className="relative w-full sm:w-[240px]">
             <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-text-tertiary pointer-events-none" />
             <Input
               className="pl-9"

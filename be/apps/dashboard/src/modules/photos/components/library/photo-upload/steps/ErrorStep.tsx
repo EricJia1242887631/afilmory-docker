@@ -18,19 +18,21 @@ export function ErrorStep() {
   const closeModal = usePhotoUploadStore((state) => state.closeModal)
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
+      <div className="shrink-0 space-y-2">
         <h2 className="text-text text-lg font-semibold">上传失败</h2>
         <p className="text-text-tertiary text-sm">请查看错误信息后重试，或稍后再尝试上传。</p>
       </div>
 
-      <LinearBorderPanel className="border border-rose-400/40 bg-rose-500/5 px-3 py-2 text-xs text-rose-200 min-w-0 overflow-auto max-h-64">
+      <LinearBorderPanel className="max-h-32 min-w-0 shrink-0 overflow-auto border border-rose-400/40 bg-rose-500/5 px-3 py-2 text-xs text-rose-200">
         {errorMessage}
       </LinearBorderPanel>
 
-      <ProcessingPanel state={processingState} logs={processingLogs} />
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+        <ProcessingPanel state={processingState} logs={processingLogs} />
+      </div>
 
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex shrink-0 items-center justify-end gap-2">
         <Button
           type="button"
           variant="ghost"

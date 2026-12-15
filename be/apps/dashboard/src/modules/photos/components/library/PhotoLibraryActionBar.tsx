@@ -108,7 +108,7 @@ export function PhotoLibraryActionBar() {
   }
 
   return (
-    <div className="flex w-full relative flex-col gap-2 sm:gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="relative flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
       <div className="flex items-center gap-2 sm:gap-3">
         <input
           ref={fileInputRef}
@@ -131,10 +131,10 @@ export function PhotoLibraryActionBar() {
         </Button>
       </div>
 
-      <div className="flex min-h-10 absolute right-0 translate-y-25 lg:translate-y-16 items-center justify-end gap-1.5 sm:gap-2 lg:flex-wrap w-full flex-nowrap">
+      <div className="flex min-h-10 w-full flex-wrap items-center justify-start gap-1.5 sm:w-auto sm:flex-1 sm:justify-end sm:gap-2">
         <div
           className={clsxm(
-            'flex items-center gap-2 transition-opacity duration-200',
+            'flex flex-wrap items-center gap-2 transition-opacity duration-200',
             hasSelection ? 'opacity-100' : 'pointer-events-none opacity-0',
           )}
         >

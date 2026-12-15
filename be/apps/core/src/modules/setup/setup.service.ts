@@ -163,8 +163,10 @@ export class SetupService {
 
     await this.settingService.set('site.name', siteName, { tenantId })
     await this.settingService.set('site.title', siteName, { tenantId })
+    await this.settingService.set('site.description', `A curated photo gallery by ${username} on Afilmory.`, { tenantId })
     await this.settingService.set('site.url', siteUrl, { tenantId })
     await this.settingService.set('site.timezone', timezone, { tenantId })
+    await this.settingService.set('site.accentColor', '#86c9ae', { tenantId })
 
     await this.siteRuntime.applyTimezone(timezone)
     await this.siteRuntime.syncMinioPublicDomain(tenantId)

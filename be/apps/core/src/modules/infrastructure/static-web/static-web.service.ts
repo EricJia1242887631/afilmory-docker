@@ -3,8 +3,10 @@ import { fileURLToPath } from 'node:url'
 
 import type { PhotoManifestItem } from '@afilmory/builder'
 import { escapeJsonForScript } from '@afilmory/utils/escape-json-for-script'
+import { isSecureRequest } from '@core/context/http-context.helper'
 import { SiteSettingService } from '@core/modules/configuration/site-setting/site-setting.service'
 import { ManifestService } from '@core/modules/content/manifest/manifest.service'
+import { HttpContext } from '@tsuki-hono/common'
 import type { Context } from 'hono'
 import { DOMParser } from 'linkedom'
 import { injectable } from 'tsyringe'
@@ -74,6 +76,19 @@ export class StaticWebService extends StaticAssetService {
 
   protected override async decorateDocument(document: StaticAssetDocument): Promise<void> {
     const siteConfig = await this.siteSettingService.getSiteConfig()
+    // 老版本升级上来可能没有写入 site.url：运行时用当前访问地址兜底，避免前端拿到空链接。
+    if (!siteConfig.url) {
+      try {
+        const context = HttpContext.getValue('hono') as Context | undefined
+        const origin = context ? this.resolveRequestOrigin(context) : null
+        if (origin) {
+          siteConfig.url = origin
+        }
+      }
+      catch {
+        // 非请求上下文时忽略，保留原值
+      }
+    }
     this.injectConfigScript(document, siteConfig)
     this.injectSiteMetadata(document, siteConfig)
     injectSiteIconLinks(document, siteConfig.logo)
@@ -226,15 +241,10 @@ export class StaticWebService extends StaticAssetService {
   }
 
   private resolveRequestOrigin(context: Context): string | null {
-    const forwardedHost = context.req.header('x-forwarded-host')?.trim()
-    const forwardedProto = context.req.header('x-forwarded-proto')?.trim()
-    if (forwardedHost) {
-      return `${forwardedProto || 'https'}://${forwardedHost}`
-    }
-
-    const host = context.req.header('host')?.trim()
+    const forwardedHost = context.req.header('x-forwarded-host')?.split(',')[0]?.trim()
+    const host = forwardedHost || context.req.header('host')?.trim()
     if (host) {
-      const protocol = host.includes('localhost') ? 'http' : 'https'
+      const protocol = isSecureRequest(context) ? 'https' : 'http'
       return `${protocol}://${host}`
     }
 

@@ -190,4 +190,4 @@ export const PhotoTagEditorModal: ModalComponent<PhotoTagEditorModalProps> = ({ 
   )
 }
 
-PhotoTagEditorModal.contentClassName = 'w-[min(520px,92vw)]'
+PhotoTagEditorModal.contentClassName = 'w-[min(520px,calc(100vw-1rem))] max-h-[calc(100dvh-1rem)] overflow-y-auto'

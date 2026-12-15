@@ -29,16 +29,16 @@ export function Component() {
   }
 
   return (
-    <div className="flex h-screen flex-col">
-      <header className="bg-background relative shrink-0 border-b border-fill-tertiary/50">
-        <div className="flex h-14 items-center px-3 sm:px-6">
+    <div className="flex h-dvh flex-col">
+      <header className="bg-background relative shrink-0 border-b border-fill-tertiary/50 pt-[env(safe-area-inset-top)]">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 sm:h-14 sm:flex-nowrap sm:px-6 sm:py-0">
           {/* Logo/Brand */}
-          <div className="text-text mr-2 sm:mr-8 text-sm sm:text-base font-semibold tracking-tight">
+          <div className="text-text mr-1 min-w-0 truncate text-sm font-semibold tracking-tight sm:mr-8 sm:text-base">
             {t('superadmin.brand')}
           </div>
 
           {/* Navigation Tabs */}
-          <nav className="flex flex-1 items-center gap-0.5 sm:gap-1 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+          <nav className="order-3 flex w-full min-w-0 items-center gap-0.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] sm:order-none sm:w-auto sm:flex-1 sm:gap-1">
             {navItems.map(tab => (
               <NavLink key={tab.to} to={tab.to} end={tab.end}>
                 {({ isActive }) => (
@@ -58,16 +58,16 @@ export function Component() {
 
           {/* Right side - User Menu */}
           {user && (
-            <div className="border-fill-tertiary/50 ml-2 sm:ml-auto flex items-center gap-3 border-l pl-2 sm:pl-4">
+            <div className="border-fill-tertiary/50 ml-auto flex shrink-0 items-center gap-3 border-l pl-2 sm:ml-auto sm:pl-4">
               <SuperAdminUserMenu user={user} />
             </div>
           )}
         </div>
       </header>
 
-      <main className="bg-background flex-1 overflow-hidden">
-        <ScrollArea rootClassName="h-full" viewportClassName="h-full">
-          <div className="mx-auto max-w-5xl px-6 py-6">
+      <main className="bg-background min-h-0 flex-1 overflow-hidden">
+        <ScrollArea rootClassName="h-full min-h-0" viewportClassName="h-full">
+          <div className="mx-auto max-w-5xl px-3 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6">
             <Outlet />
           </div>
         </ScrollArea>

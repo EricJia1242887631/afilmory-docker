@@ -56,3 +56,15 @@
     --mask-bottom: 0px;
   }
 }
+
+/*
+ * Radix ScrollArea 会在 Viewport 内塞一个 display: table; min-width: 100% 的包裹层。
+ * table 布局的最小宽度由内容 min-content 决定，后台里任何稍宽的内容（表格、不换行的
+ * 长文本、固定最小宽度）都会把整个页面撑出视口；配合 body 的 overflow-x: hidden
+ * 就表现为「右边被裁掉、没有横向滚动条」。改成块级布局后宽度跟视口走，超宽内容
+ * 由内部自己的 overflow-x-auto 容器负责滚动。
+ */
+[data-radix-scroll-area-viewport] > div {
+  display: block !important;
+  min-width: 0 !important;
+}

@@ -14,15 +14,17 @@ export function CompletedStep() {
   const closeModal = usePhotoUploadStore((state) => state.closeModal)
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
+      <div className="shrink-0 space-y-2">
         <h2 className="text-text text-lg font-semibold">上传完成</h2>
         <p className="text-text-tertiary text-sm">所有文件均已上传并处理完成，新的照片已加入图库。</p>
       </div>
 
-      <UploadFileList entries={uploadEntries} overallProgress={progress} />
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+        <UploadFileList entries={uploadEntries} overallProgress={progress} />
+      </div>
 
-      <div className="flex items-center justify-end">
+      <div className="flex shrink-0 items-center justify-end">
         <Button type="button" variant="primary" size="sm" onClick={closeModal}>
           完成
         </Button>

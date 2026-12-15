@@ -29,10 +29,10 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-dvh flex-1 flex-col">
-      <div className="bg-background flex flex-1 items-center justify-center px-4 py-10">
-        <LinearBorderContainer>
-          <div className="bg-background-tertiary relative w-[620px] max-w-[94vw]">
-            <div className="p-10">{children}</div>
+      <div className="bg-background flex flex-1 items-center justify-center px-4 py-8">
+        <LinearBorderContainer className="w-full max-w-[620px]">
+          <div className="bg-background-tertiary relative w-full">
+            <div className="p-5 sm:p-10">{children}</div>
           </div>
         </LinearBorderContainer>
       </div>
@@ -215,7 +215,7 @@ export function Component() {
     <Shell>
       <div className="mb-8">
         <p className="text-text-tertiary text-xs tracking-wide uppercase">{t('setup.eyebrow')}</p>
-        <h1 className="text-text mt-2 text-2xl font-bold">{t('setup.title')}</h1>
+        <h1 className="text-text mt-2 text-xl font-bold sm:text-2xl">{t('setup.title')}</h1>
         <p className="text-text-secondary mt-2 text-sm">{t('setup.description')}</p>
       </div>
 

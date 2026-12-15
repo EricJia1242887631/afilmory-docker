@@ -37,15 +37,15 @@ export function Header() {
   const { t } = useTranslation()
 
   return (
-    <header className="bg-background relative shrink-0 border-b border-fill-tertiary/50">
-      <div className="flex h-14 items-center px-3 sm:px-6">
+    <header className="bg-background relative shrink-0 border-b border-fill-tertiary/50 pt-[env(safe-area-inset-top)]">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 sm:h-14 sm:flex-nowrap sm:px-6 sm:py-0">
         {/* Logo/Brand */}
-        <a href="/" className="text-text mr-2 sm:mr-8 text-sm sm:text-base font-semibold tracking-tight">
+        <a href="/" className="text-text mr-1 shrink-0 text-sm font-semibold tracking-tight sm:mr-8 sm:text-base">
           Afilmory
         </a>
 
         {/* Navigation Tabs */}
-        <nav className="flex flex-1 items-center gap-0.5 sm:gap-1 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        <nav className="order-3 flex w-full min-w-0 items-center gap-0.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] sm:order-none sm:w-auto sm:flex-1 sm:gap-1">
           {navigationTabs.map(tab => (
             <NavLink key={tab.path} to={tab.path} end={tab.path === '/'}>
               {({ isActive }) => (
@@ -64,7 +64,7 @@ export function Header() {
         </nav>
 
         {/* Right side - User Menu */}
-        <div className="ml-2 flex items-center gap-2 sm:ml-auto sm:gap-3 sm:border-l sm:border-fill-tertiary/50 sm:pl-4">
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:ml-0 sm:gap-3 sm:border-l sm:border-fill-tertiary/50 sm:pl-4">
           <LanguageSwitcher />
           {user && (
             <>

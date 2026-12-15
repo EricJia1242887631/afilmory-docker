@@ -73,7 +73,7 @@ export const TenantDetailModal: ModalComponent<TenantDetailModalProps> = ({ tena
   )
 }
 
-TenantDetailModal.contentClassName = 'max-w-4xl h-[80vh]'
+TenantDetailModal.contentClassName = 'flex w-[min(896px,calc(100vw-1rem))] max-w-4xl max-h-[calc(100dvh-1rem)] h-[80dvh] flex-col overflow-hidden'
 
 function TenantPhotosTab({ tenantId }: { tenantId: string }) {
   const { t } = useTranslation()

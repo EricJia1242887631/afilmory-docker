@@ -84,9 +84,9 @@ export function TenantStoragePanel() {
   }
 
   return (
-    <LinearBorderPanel className="p-6 bg-background-secondary flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="w-[240px] relative">
+    <LinearBorderPanel className="flex flex-col gap-4 bg-background-secondary p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="relative w-full sm:w-[240px]">
           <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-text-tertiary pointer-events-none" />
           <Input
             className="pl-9"

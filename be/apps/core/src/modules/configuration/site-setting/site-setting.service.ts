@@ -2,6 +2,7 @@ import { authUsers, tenantMemberships } from '@afilmory/db'
 import { DbAccessor } from '@core/database/database.provider'
 import { BizException, ErrorCode } from '@core/errors'
 import { normalizeStringToUndefined } from '@core/helpers/normalize.helper'
+import { DEFAULT_SITE_TIMEZONE } from '@core/helpers/timezone.helper'
 import { requireTenantContext } from '@core/modules/platform/tenant/tenant.context'
 import { and, asc, eq, sql } from 'drizzle-orm'
 import { injectable } from 'tsyringe'
@@ -16,9 +17,9 @@ import { ONBOARDING_SITE_SETTING_KEYS, SITE_SETTING_KEYS } from './site-setting.
 import { createSiteSettingUiSchema, SITE_SETTING_UI_SCHEMA_KEYS } from './site-setting.ui-schema'
 
 const DEFAULT_SITE_CONFIG: SiteConfig = {
-  name: 'Default Site',
-  title: 'Default Site',
-  description: 'Default Site',
+  name: 'Afilmory',
+  title: 'Afilmory',
+  description: 'A modern photo gallery website.',
   url: '',
   accentColor: '#86c9ae',
   author: {
@@ -33,13 +34,31 @@ export class SiteSettingService {
     private readonly dbAccessor: DbAccessor,
   ) {}
 
-  async getUiSchema(): Promise<SiteSettingUiSchemaResponse> {
+  async getUiSchema(options?: { fallbackSiteUrl?: string | null }): Promise<SiteSettingUiSchemaResponse> {
     const values = await this.settingService.getMany(SITE_SETTING_UI_SCHEMA_KEYS, {})
     const typedValues: SiteSettingUiSchemaResponse['values'] = {}
 
     for (const key of SITE_SETTING_KEYS) {
-      typedValues[key] = values[key] ?? null
+      typedValues[key] = normalizeStringToUndefined(values[key]) ?? null
     }
+
+    // 首次安装（尤其是升级上来的旧库）可能没有写入部分字段：设置栏展示「当前实际生效的默认值」，
+    // 而不是空白输入框。用户不改动时不会写库，保存后即与前台保持一致。
+    const storedName = normalizeStringToUndefined(values['site.name'])
+    const fallbackName = storedName ?? DEFAULT_SITE_CONFIG.name
+    typedValues['site.name'] = fallbackName
+    typedValues['site.title']
+      = normalizeStringToUndefined(values['site.title']) ?? storedName ?? DEFAULT_SITE_CONFIG.title
+    typedValues['site.description']
+      = normalizeStringToUndefined(values['site.description']) ?? DEFAULT_SITE_CONFIG.description
+    typedValues['site.url']
+      = normalizeStringToUndefined(values['site.url'])
+        ?? normalizeStringToUndefined(options?.fallbackSiteUrl)
+        ?? DEFAULT_SITE_CONFIG.url
+    typedValues['site.timezone']
+      = normalizeStringToUndefined(values['site.timezone']) ?? DEFAULT_SITE_TIMEZONE
+    typedValues['site.accentColor']
+      = normalizeStringToUndefined(values['site.accentColor']) ?? DEFAULT_SITE_CONFIG.accentColor
 
     // 历史脏数据（曾有版本把布尔值写成 "false"）不该回填到输入框，
     // 否则用户看到的是一个永远保存不掉的假地址。
