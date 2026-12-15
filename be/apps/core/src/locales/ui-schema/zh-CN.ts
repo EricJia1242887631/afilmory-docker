@@ -125,6 +125,12 @@ const zhCnUiSchema = {
             description: '站点对外访问的主域名，必须为绝对地址。',
             placeholder: 'https://afilmory.innei.in',
           },
+          'site-timezone': {
+            title: '站点时区',
+            description: '服务端日志、数据库会话与时间展示使用的时区。',
+            placeholder: 'Asia/Shanghai',
+            helper: '修改后服务端立即按新时区运行，已写入的历史时间不会自动换算。',
+          },
           'site-accent-color': {
             title: '品牌主题色',
             description: '用于按钮、链接及其他高亮控件。',

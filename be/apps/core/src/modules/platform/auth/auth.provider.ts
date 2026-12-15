@@ -6,8 +6,11 @@ import {
   creemSubscriptions,
   generateId,
   platformActivityEvents,
+  settings,
+  tenants,
 } from '@afilmory/db'
 import { env } from '@afilmory/env'
+import { isSecureRequest } from '@core/context/http-context.helper'
 import { DrizzleProvider } from '@core/database/database.provider'
 import { BizException } from '@core/errors'
 import { SystemSettingService } from '@core/modules/configuration/system-setting/system-setting.service'
@@ -19,7 +22,7 @@ import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { admin } from 'better-auth/plugins'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import type { Context } from 'hono'
 import { injectable } from 'tsyringe'
 
@@ -110,6 +113,55 @@ export class AuthProvider implements OnModuleInit {
     }
   }
 
+  /**
+   * 当前请求的 origin（协议 + host）。
+   *
+   * 零环境变量部署下不再有固定的 BETTER_AUTH_URL：同一套服务可能先用内网 IP
+   * 访问、之后换反代域名。better-auth 的 baseURL 必须显式传入，否则 production
+   * 模式下 Cookie 会被固定标成 Secure（HTTP 访问时浏览器不保存 → 登录不上），
+   * 也无法在多地址场景下正确生成回调链接。
+   */
+  private resolveRequestOrigin(): string | null {
+    try {
+      const endpoint = this.resolveRequestEndpoint()
+      const host = endpoint.host?.split(',')[0]?.trim()
+      if (!host) {
+        return null
+      }
+
+      let protocol = endpoint.protocol?.split(',')[0]?.trim().toLowerCase()
+      if (protocol !== 'https' && protocol !== 'http') {
+        const hono = HttpContext.getValue('hono') as Context | undefined
+        protocol = hono && isSecureRequest(hono) ? 'https' : 'http'
+      }
+      return `${protocol}://${host}`
+    }
+    catch {
+      return null
+    }
+  }
+
+  /** 数据库里保存的站点对外地址（root 租户的 site.url），作为固定的信任来源 */
+  private async resolveStoredSiteOrigin(): Promise<string | null> {
+    try {
+      const db = this.drizzleProvider.getDb()
+      const [row] = await db
+        .select({ value: settings.value })
+        .from(settings)
+        .innerJoin(tenants, eq(settings.tenantId, tenants.id))
+        .where(and(eq(settings.key, 'site.url'), eq(tenants.slug, 'root')))
+        .limit(1)
+      const raw = row?.value?.trim()
+      if (!raw) {
+        return null
+      }
+      return new URL(raw).origin
+    }
+    catch {
+      return null
+    }
+  }
+
   private async buildBetterAuthProvidersForHost(
     providers: SocialProvidersConfig,
     oauthGatewayUrl: string | null,
@@ -172,6 +224,7 @@ export class AuthProvider implements OnModuleInit {
 
   private async buildTrustedOrigins(): Promise<string[]> {
     const mobileOrigins = ['afilmory://', 'https://appleid.apple.com']
+    const requestOrigin = this.resolveRequestOrigin()
 
     if (env.NODE_ENV !== 'production') {
       return [
@@ -180,17 +233,24 @@ export class AuthProvider implements OnModuleInit {
         'http://localhost:*',
         'https://localhost:*',
         'afilmory-local://',
+        ...(requestOrigin ? [requestOrigin] : []),
         ...mobileOrigins,
       ]
     }
 
-    const settings = await this.systemSettings.getSettings()
+    const { baseDomain } = await this.systemSettings.getSettings()
+    const storedOrigin = await this.resolveStoredSiteOrigin()
 
     // 自托管场景（IP 直连、反代域名）下，实际访问地址并不在 baseDomain 之下。
     // better-auth 的 origin 校验会把这类请求判为 INVALID_ORIGIN（403），
     // 表现为「密码正确但登录后仍是未登录」。
-    // 这里把显式声明的访问地址并入信任列表。
+    // 零环境变量部署后，信任来源来自：
+    //   1) 数据库里的站点地址 site.url（后台可改）
+    //   2) 当前请求自身的 origin（同源访问总是可信）
+    //   3) 旧版本环境变量兜底（BETTER_AUTH_URL / AFILMORY_TRUSTED_ORIGINS）
     const declaredOrigins = [
+      storedOrigin,
+      requestOrigin,
       process.env.BETTER_AUTH_URL,
       ...(process.env.AFILMORY_TRUSTED_ORIGINS ?? '').split(','),
     ]
@@ -209,10 +269,10 @@ export class AuthProvider implements OnModuleInit {
       .filter(origin => origin.length > 0)
 
     return [
-      `https://*.${settings.baseDomain}`,
-      `http://*.${settings.baseDomain}`,
-      `https://${settings.baseDomain}`,
-      `http://${settings.baseDomain}`,
+      `https://*.${baseDomain}`,
+      `http://*.${baseDomain}`,
+      `https://${baseDomain}`,
+      `http://${baseDomain}`,
       ...new Set(declaredOrigins),
       ...mobileOrigins,
     ]
@@ -231,7 +291,11 @@ export class AuthProvider implements OnModuleInit {
     )
 
     const requestedTenantId = explicitTenantId ?? this.resolveTenantIdFromContext()
+    const requestOrigin = this.resolveRequestOrigin()
     const auth = betterAuth({
+      // 按当前请求的 origin 生成 baseURL：协议决定 Cookie 是否带 Secure，
+      // 也决定 OAuth / 邮件链接等绝对地址，无需固定环境变量。
+      ...(requestOrigin ? { baseURL: requestOrigin } : {}),
       database: drizzleAdapter(db, {
         provider: 'pg',
         schema: {

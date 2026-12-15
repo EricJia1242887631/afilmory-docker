@@ -1,4 +1,6 @@
+import { authUsers } from '@afilmory/db'
 import { DbAccessor } from '@core/database/database.provider'
+import { isValidTimeZone } from '@core/helpers/timezone.helper'
 import { AppStateService } from '@core/modules/app/app-state/app-state.service'
 import { STORAGE_ACTIVE_PROVIDER_SETTING_KEY, STORAGE_PROVIDERS_SETTING_KEY } from '@core/modules/configuration/setting/storage-provider.constants'
 import { SettingService } from '@core/modules/configuration/setting/setting.service'
@@ -8,11 +10,10 @@ import { createLogger } from '@tsuki-hono/common'
 import { sql } from 'drizzle-orm'
 import { injectable } from 'tsyringe'
 
-import { RootAccountProvisioner } from '../platform/auth/root-account.service'
+import { SiteRuntimeService } from './site-runtime.service'
 
 const log = createLogger('AppInitialization')
 const MINIO_PROVIDER_ID = 'minio-local'
-const DEFAULT_MINIO_PUBLIC_PORT = '9000'
 const LEGACY_MINIO_ENDPOINT = 'http://127.0.0.1:9000'
 
 @injectable()
@@ -20,54 +21,72 @@ export class AppInitializationProvider implements OnModuleInit {
   constructor(
     private readonly appState: AppStateService,
     private readonly tenantService: TenantService,
-    private readonly rootAccountProvisioner: RootAccountProvisioner,
     private readonly settingService: SettingService,
     private readonly dbAccessor: DbAccessor,
+    private readonly siteRuntime: SiteRuntimeService,
   ) {}
 
   async onModuleInit(): Promise<void> {
     const rootTenant = await this.tenantService.ensureRootTenant()
-    await this.ensureMinioStorage(rootTenant.tenant.id)
-    const initialized = await this.appState.isInitialized()
+    const rootTenantId = rootTenant.tenant.id
 
-    if (!initialized) {
-      log.info('Application not initialized. Provisioning root tenant and superadmin account...')
-      await this.rootAccountProvisioner.ensureRootAccount(rootTenant.tenant.id)
+    // 从旧版本环境变量迁移：站点地址（BETTER_AUTH_URL）与时区（TZ）。
+    // 新部署不再需要这两个变量，值完全来自安装向导 / 后台设置。
+    await this.migrateLegacyEnvSettings(rootTenantId)
+    await this.ensureMinioStorage(rootTenantId)
+    await this.siteRuntime.applySiteTimezoneFromSettings(rootTenantId)
+
+    const hasUsers = await this.hasAnyUser()
+    if (hasUsers) {
+      // 老部署兼容：已存在账号即视为已完成初始化，补齐历史版本可能缺失的标记
       await this.appState.markInitialized()
-      log.info('Application initialization completed.')
-      return
+      log.info('Existing accounts detected; setup wizard stays disabled.')
+    }
+    else {
+      log.info(
+        `No account exists yet. Open ${this.resolveSetupUrl()}/platform/setup to create the administrator account.`,
+      )
     }
 
-    await this.rootAccountProvisioner.ensureRootAccount(rootTenant.tenant.id)
+    if (process.env.AFILMORY_ADMIN_EMAIL || process.env.AFILMORY_ADMIN_PASSWORD || process.env.AFILMORY_ADMIN_USERNAME) {
+      log.warn('AFILMORY_ADMIN_* variables are deprecated and ignored. Create the first account via /platform/setup.')
+    }
   }
 
-  /**
-   * 推导浏览器可访问的 MinIO 地址。
-   *
-   * S3 SDK 走的是容器内部 endpoint（127.0.0.1:9000），但同一个 endpoint 也被用来
-   * 拼接照片的公网 URL。若不做区分，前端会拿到 http://127.0.0.1:9000/photos/xxx，
-   * 浏览器请求的是用户自己的电脑，图片和直方图必然加载失败。
-   */
-  private resolveMinioPublicEndpoint(): string | null {
-    const explicit = process.env.AFILMORY_MINIO_PUBLIC_ENDPOINT?.trim()
-    if (explicit) {
-      return explicit.replace(/\/+$/, '')
+  private async hasAnyUser(): Promise<boolean> {
+    const db = this.dbAccessor.get()
+    const [row] = await db.select({ id: authUsers.id }).from(authUsers).limit(1)
+    return Boolean(row)
+  }
+
+  private resolveSetupUrl(): string {
+    const configured = process.env.BETTER_AUTH_URL?.trim()
+    if (configured) {
+      return configured.replace(/\/+$/, '')
+    }
+    const port = process.env.PORT?.trim() || '1841'
+    return `http://localhost:${port}`
+  }
+
+  private async migrateLegacyEnvSettings(tenantId: string): Promise<void> {
+    const [siteUrl, siteTimezone] = await Promise.all([
+      this.settingService.get('site.url', { tenantId }),
+      this.settingService.get('site.timezone', { tenantId }),
+    ])
+
+    const legacyUrl = process.env.BETTER_AUTH_URL?.trim()
+    if (!siteUrl && legacyUrl) {
+      const normalized = this.siteRuntime.normalizeSiteAddress(legacyUrl)
+      if (normalized) {
+        await this.settingService.set('site.url', normalized, { tenantId })
+        log.info(`Migrated BETTER_AUTH_URL to site.url (${normalized}); the env var is no longer required.`)
+      }
     }
 
-    const siteUrl = process.env.BETTER_AUTH_URL?.trim()
-    if (!siteUrl) {
-      return null
-    }
-
-    try {
-      const parsed = new URL(siteUrl)
-      const port = process.env.AFILMORY_MINIO_PUBLIC_PORT?.trim() || DEFAULT_MINIO_PUBLIC_PORT
-      // MinIO 自身不跑 TLS，这里固定 http。若站点是 https，浏览器会拦截混合内容，
-      // 需要显式设置 AFILMORY_MINIO_PUBLIC_ENDPOINT 指向一个 https 的存储入口。
-      return `http://${parsed.hostname}:${port}`
-    }
-    catch {
-      return null
+    const legacyTimezone = process.env.TZ?.trim()
+    if (!siteTimezone && isValidTimeZone(legacyTimezone)) {
+      await this.settingService.set('site.timezone', legacyTimezone, { tenantId })
+      log.info(`Migrated TZ to site.timezone (${legacyTimezone}); the env var is no longer required.`)
     }
   }
 
@@ -81,7 +100,8 @@ export class AppInitializationProvider implements OnModuleInit {
     const accessKeyId = process.env.AFILMORY_MINIO_ACCESS_KEY?.trim() || 'minioadmin'
     const secretAccessKey = process.env.AFILMORY_MINIO_SECRET_KEY?.trim() || 'minioadmin'
     const region = process.env.AFILMORY_MINIO_REGION?.trim() || 'us-east-1'
-    const publicEndpoint = this.resolveMinioPublicEndpoint()
+    const siteUrl = await this.siteRuntime.getSiteAddress(rootTenantId)
+    const publicEndpoint = this.siteRuntime.resolveMinioPublicEndpoint(siteUrl)
     // customDomain 的分支是 `${customDomain}/${key}`，不含 bucket，所以这里要把 bucket 带上，
     // 才能拼出与 endpoint 分支一致的 http://host:9000/photos/xxx。
     const customDomain = publicEndpoint ? `${publicEndpoint}/${bucket}` : undefined
@@ -127,9 +147,9 @@ export class AppInitializationProvider implements OnModuleInit {
       config: {
         endpoint,
         bucket,
-        region,
         accessKeyId,
         secretAccessKey,
+        region,
         ...(customDomain ? { customDomain } : {}),
       },
     }

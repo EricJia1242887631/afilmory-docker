@@ -20,7 +20,8 @@ export const App: FC = () => {
 
 function AppLayer() {
   const location = useLocation()
-  if (location.pathname === '/storage-handoff') {
+  // 安装向导与存储交接页都不依赖会话/租户状态，先渲染出来避免未初始化时被守卫卡住
+  if (location.pathname === '/storage-handoff' || location.pathname === ROUTE_PATHS.SETUP) {
     return <Outlet />
   }
 

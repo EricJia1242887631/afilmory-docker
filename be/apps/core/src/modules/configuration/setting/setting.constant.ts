@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { isValidTimeZone } from '@core/helpers/timezone.helper'
+
 import {
   BUILDER_SYSTEM_CONFIG_SETTING_KEY,
   BUILDER_USER_CONFIG_SETTING_KEY,
@@ -97,6 +99,15 @@ export const DEFAULT_SETTING_DEFINITIONS = {
   'site.url': {
     isSensitive: false,
     schema: z.string().trim().url('Site URL must be a valid URL'),
+  },
+  'site.timezone': {
+    isSensitive: false,
+    // 服务端时区（日志 / 数据库会话）。只接受 IANA 时区名，避免任意字符串被
+    // 拼进 PostgreSQL 的 ALTER SYSTEM 语句。
+    schema: z
+      .string()
+      .trim()
+      .refine(value => isValidTimeZone(value), '时区必须是有效的 IANA 时区名称'),
   },
   'site.accentColor': {
     isSensitive: false,

@@ -6,22 +6,19 @@ services:
       # 左侧为群晖上的端口，可按需修改；右侧固定 1841，请勿改动
       - "1841:1841"
       # MinIO 图片直读端口：浏览器要能直接访问，否则相册图片与直方图无法显示。
-      # 若 9000 已被占用，改成如 "9001:9000"，并设置
-      # AFILMORY_MINIO_PUBLIC_ENDPOINT=http://你的NAS地址:9001
+      # 若 9000 已被占用，改成如 "9001:9000"，并取消下方对应环境变量的注释
       - "9000:9000"
     volumes:
       # 所有数据（数据库 / 照片 / 配置 / 密钥）都在这里，请定期备份
       - ./data:/data
-    environment:
-      # 首次启动时创建管理员账号，之后修改不会覆盖已有账号
-      - AFILMORY_ADMIN_EMAIL=admin@example.com
-      - AFILMORY_ADMIN_PASSWORD=change-me-please
-      - AFILMORY_ADMIN_USERNAME=root
-      - AFILMORY_MINIO_BUCKET=photos
-      - TZ=Asia/Shanghai
-      # 必须改成你实际访问的地址（IP 或域名 + 端口，不要以 / 结尾）。
-      # 通过 HTTP 访问时尤其重要：不设置会导致登录后会话 Cookie 无法保存。
-      - BETTER_AUTH_URL=http://192.168.1.3:1841
+    # 全新部署无需任何环境变量：
+    # 管理员账号、站点名称、站点访问地址、站点时区都在首次打开 /platform/setup 时设置。
+    # 以下均为可选项，按需取消注释：
+    # environment:
+    #   # 宿主机 9000 映射到其他端口、或通过 HTTPS 独立入口访问图片时设置
+    #   - AFILMORY_MINIO_PUBLIC_ENDPOINT=http://192.168.1.3:9000
+    #   # 内置 MinIO 存储桶名，默认 photos
+    #   - AFILMORY_MINIO_BUCKET=photos
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:1841/api/health"]
       interval: 30s

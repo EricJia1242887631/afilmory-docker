@@ -1,0 +1,25 @@
+#!/bin/sh
+# 忘记管理员密码时在容器内重置（无需邮件服务）。
+# 用法：
+#   docker exec -it afilmory afilmory-reset-superadmin                 # 重置第一个 superadmin，随机密码
+#   docker exec -it afilmory afilmory-reset-superadmin --email you@example.com
+#   docker exec -it afilmory afilmory-reset-superadmin --email you@example.com --password new-password
+set -e
+
+if [ ! -f /data/secret/env ]; then
+  echo "未找到 /data/secret/env，请确认容器已至少启动过一次。" >&2
+  exit 1
+fi
+
+# shellcheck disable=SC1091
+. /data/secret/env
+
+export NODE_ENV="production"
+export AFILMORY_SINGLE_TENANT="true"
+export DATABASE_URL="postgresql://afilmory:${PG_PASSWORD}@127.0.0.1:5432/afilmory"
+export REDIS_URL="redis://127.0.0.1:6379/0"
+export CONFIG_ENCRYPTION_KEY
+export BETTER_AUTH_SECRET
+
+cd /app
+exec node /app/dist/main.js --reset-superadmin-password "$@"

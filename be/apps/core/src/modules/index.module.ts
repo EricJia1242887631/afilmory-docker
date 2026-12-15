@@ -5,6 +5,7 @@ import { TenantResolverInterceptor } from '@core/interceptors/tenant-resolver.in
 import { CorsMiddleware } from '@core/middlewares/cors.middleware'
 import { DatabaseContextMiddleware } from '@core/middlewares/database-context.middleware'
 import { RequestContextMiddleware } from '@core/middlewares/request-context.middleware'
+import { SetupGateMiddleware } from '@core/middlewares/setup-gate.middleware'
 import { RedisAccessor } from '@core/redis/redis.provider'
 import { APP_GUARD, APP_INTERCEPTOR, APP_MIDDLEWARE, Module } from '@tsuki-hono/common'
 import { EventModule } from '@tsuki-hono/event-emitter'
@@ -44,6 +45,7 @@ import { SuperAdminModule } from './platform/super-admin/super-admin.module'
 import { TenantModule } from './platform/tenant/tenant.module'
 import { UserSafetyModule } from './platform/user-safety/user-safety.module'
 import { WorkspaceModule } from './platform/workspace/workspace.module'
+import { SetupModule } from './setup/setup.module'
 
 function createEventModuleOptions(redis: RedisAccessor) {
   return {
@@ -83,6 +85,7 @@ function createEventModuleOptions(redis: RedisAccessor) {
     TenantModule,
     UserSafetyModule,
     WorkspaceModule,
+    SetupModule,
     FeaturedGalleriesModule,
     GallerySubscriptionModule,
     PushNotificationModule,
@@ -96,6 +99,10 @@ function createEventModuleOptions(redis: RedisAccessor) {
     StaticWebModule,
   ],
   providers: [
+    {
+      provide: APP_MIDDLEWARE,
+      useClass: SetupGateMiddleware,
+    },
     {
       provide: APP_MIDDLEWARE,
       useClass: RequestContextMiddleware,

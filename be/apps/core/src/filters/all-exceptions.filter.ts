@@ -28,6 +28,22 @@ export class AllExceptionsFilter implements ExceptionFilter {
       })
     }
 
+    if (
+      typeof exception === 'object'
+      && exception !== null
+      && !('statusCode' in exception)
+      && Array.isArray((exception as { issues?: unknown }).issues)
+    ) {
+      const issues = (exception as { issues?: Array<{ message?: string }> }).issues
+      const message = issues?.[0]?.message ?? 'Invalid request payload'
+      return new Response(JSON.stringify({ ok: false, code: 2, message }), {
+        status: 400,
+        headers: {
+          'content-type': 'application/json',
+        },
+      })
+    }
+
     if (exception instanceof HttpException) {
       return new Response(JSON.stringify(exception.getResponse()), {
         status: exception.getStatus(),

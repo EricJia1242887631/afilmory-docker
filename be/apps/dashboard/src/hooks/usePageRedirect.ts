@@ -9,6 +9,7 @@ import type { SessionResponse } from '~/modules/auth/api/session'
 import { AUTH_SESSION_QUERY_KEY, fetchSession } from '~/modules/auth/api/session'
 import { signOutBySource } from '~/modules/auth/auth-client'
 import { buildTenantUrl, getTenantSlugFromHost } from '~/modules/auth/utils/domain'
+import { fetchSetupStatus, SETUP_STATUS_QUERY_KEY } from '~/modules/setup/api'
 
 const AUTH_FAILURE_STATUSES = new Set([401, 403, 419])
 const AUTH_TENANT_NOT_FOUND_ERROR_CODE = 12
@@ -17,6 +18,7 @@ const TENANT_MISSING_ERROR_CODES = new Set([AUTH_TENANT_NOT_FOUND_ERROR_CODE, TE
 const {
   LOGIN: DEFAULT_LOGIN_PATH,
   ROOT_LOGIN: ROOT_LOGIN_PATH,
+  SETUP: SETUP_PATH,
   WELCOME: WELCOME_PATH,
   TENANT_MISSING: TENANT_MISSING_PATH,
   NO_ACCESS: NO_ACCESS_PATH,
@@ -59,6 +61,16 @@ export function usePageRedirect() {
   const queryClient = useQueryClient()
   const setAuthUser = useSetAuthUser()
 
+  const setupStatusQuery = useQuery({
+    queryKey: SETUP_STATUS_QUERY_KEY,
+    queryFn: fetchSetupStatus,
+    staleTime: 10 * 1000,
+    retry: false,
+  })
+
+  // 未初始化时不请求会话接口（会被后端拦截返回 503），等初始化状态确认后再拉取
+  const isSetupInitialized = setupStatusQuery.isSuccess && setupStatusQuery.data?.initialized === true
+
   const sessionQuery = useQuery<SessionResponse | null>({
     queryKey: AUTH_SESSION_QUERY_KEY,
     queryFn: async () => {
@@ -77,6 +89,7 @@ export function usePageRedirect() {
     },
     staleTime: 5 * 60 * 1000,
     retry: false,
+    enabled: isSetupInitialized,
   })
 
   const logout = useCallback(async () => {
@@ -98,6 +111,31 @@ export function usePageRedirect() {
   useEffect(() => {
     setAuthUser(sessionQuery.data?.user ?? null)
   }, [sessionQuery.data, setAuthUser])
+
+  // 全新安装：还没有任何账号时，无论访问哪个页面都先强制进入安装向导。
+  // 完成后访问 /setup 会回到登录页（正常已登录用户则由下面的会话逻辑接管）。
+  useEffect(() => {
+    if (!setupStatusQuery.isSuccess) {
+      return
+    }
+
+    const { pathname } = location
+    if (!isSetupInitialized) {
+      if (pathname !== SETUP_PATH) {
+        navigate(SETUP_PATH, { replace: true })
+      }
+      return
+    }
+
+    if (pathname === SETUP_PATH) {
+      navigate(DEFAULT_LOGIN_PATH, { replace: true })
+    }
+  }, [
+    isSetupInitialized,
+    location,
+    navigate,
+    setupStatusQuery.isSuccess,
+  ])
 
   useEffect(() => {
     const matchedTenantNotFound = [sessionQuery.error].some((error) => {

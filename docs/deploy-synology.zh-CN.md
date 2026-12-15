@@ -7,32 +7,38 @@
 - Redis 缓存
 - MinIO 照片存储（照片默认保存在 NAS 本地）
 
-**特点**：拉取即用，无需编辑 `config.json`，全程在群晖图形界面完成设置。
+**特点**：拉取即用，无需编辑 `config.json`，**全新部署无需任何环境变量**；管理员账号、站点名称、访问地址与时区都在首次打开的安装向导 `/platform/setup` 里设置，全程在群晖图形界面完成。
 
 ---
 
 ## 一、环境变量说明
 
-| 环境变量                       | 必填    | 说明                                                                                                 |
-| -------------------------- | ----- | -------------------------------------------------------------------------------------------------- |
-| `BETTER_AUTH_URL`          | **是** | 你实际访问本服务的地址，如 `http://192.168.1.3:1841`。**末尾不要加 `/`**。HTTP 直连时缺这项会导致登录后 Cookie 存不住，表现为「密码正确但一直登不上」 |
-| `AFILMORY_ADMIN_EMAIL`     | 是     | 管理员登录邮箱                                                                                            |
-| `AFILMORY_ADMIN_PASSWORD`  | 是     | 管理员登录密码（至少 8 位）                                                                                    |
-| `TZ`                       | 否     | 时区，建议 `Asia/Shanghai`                                                                              |
-| `AFILMORY_ADMIN_USERNAME`  | 否     | 管理员用户名，默认 `root`                                                                                   |
-| `AFILMORY_MINIO_BUCKET`    | 否     | MinIO 存储桶名，默认 `photos`                                                                             |
-| `AFILMORY_TRUSTED_ORIGINS` | 否     | 额外信任的访问地址，逗号分隔。用于「IP + 域名」或「HTTP + HTTPS」多种访问方式，如 `https://photo.example.com`                      |
+**全新部署无需任何环境变量。** 首次打开 `http://NAS的IP:1841/` 会自动跳到安装向导
+`/platform/setup`，在页面里创建管理员账号，同时填写站点名称、站点访问地址（默认已填当前浏览器地址）与站点时区，
+提交后自动登录后台。
+
+| 可选环境变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `AFILMORY_MINIO_BUCKET` | `photos` | 内置 MinIO 存储桶名 |
+| `AFILMORY_MINIO_PUBLIC_ENDPOINT` | 自动按站点地址推导 | 浏览器访问图片用的地址，如 `http://192.168.1.3:9000`。默认按「站点地址的主机名 + 9000」推导；9000 映射到其他端口、或通过 HTTPS 独立入口访问图片时需显式填写 |
+| `AFILMORY_MINIO_PUBLIC_PORT` | `9000` | 自动推导图片地址时使用的端口 |
+| `AFILMORY_TRUSTED_ORIGINS` | 无 | 额外信任的访问来源，逗号分隔（通常不需要，站点地址与当前访问地址已自动信任） |
+
+### 旧版环境变量兼容
+
+- `BETTER_AUTH_URL`（站点地址）与 `TZ`（时区）：从旧版升级时会在首次启动自动迁移为站点设置；数据库里已有对应值时不会覆盖
+- `AFILMORY_ADMIN_EMAIL` / `AFILMORY_ADMIN_PASSWORD` / `AFILMORY_ADMIN_USERNAME`：**已废弃并被忽略**，已有账号不受影响；全新安装请用安装向导创建管理员
 
 ### 不需要设置、设了也不会生效的变量
 
-| 变量                                                                    | 原因                                                                        |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `BETTER_AUTH_SECRET`                                                  | 容器首次启动时自动生成 32 字节随机密钥，持久化在 `/data/secret/better-auth-secret`，启动时会覆盖同名环境变量 |
-| `DATABASE_URL` / `REDIS_URL`                                          | 由启动脚本按内置 PostgreSQL / Redis 自动生成                                          |
-| `AFILMORY_MINIO_ENDPOINT` / `_ACCESS_KEY` / `_SECRET_KEY` / `_REGION` | 同上，内置 MinIO 自动注入                                                          |
-| `AFILMORY_SINGLE_TENANT` / `PORT` / `NODE_ENV`                        | 镜像内已固定为 `true` / `1841` / `production`                                    |
+| 变量 | 原因 |
+| --- | --- |
+| `BETTER_AUTH_SECRET` | 容器首次启动时自动生成 32 字节随机密钥，持久化在 `/data/secret/better-auth-secret`，启动时会覆盖同名环境变量 |
+| `DATABASE_URL` / `REDIS_URL` | 由启动脚本按内置 PostgreSQL / Redis 自动生成 |
+| `AFILMORY_MINIO_ENDPOINT` / `_ACCESS_KEY` / `_SECRET_KEY` / `_REGION` | 同上，内置 MinIO 自动注入 |
+| `AFILMORY_SINGLE_TENANT` / `PORT` / `NODE_ENV` | 镜像内已固定为 `true` / `1841` / `production` |
 
-> 管理员账号只在**首次启动**时创建。之后修改 `AFILMORY_ADMIN_EMAIL` / `AFILMORY_ADMIN_PASSWORD` 不会覆盖已有账号，请务必在首次启动前填好；已有数据想改密码请见 Q5。
+> 忘记管理员密码见下方 Q5；站点地址、时区之后可在后台「站点设置 → 基础信息」修改，改完立即生效。
 
 ---
 
@@ -43,7 +49,7 @@
 | 标签                 | 含义                                                                                 | 用在哪           |
 | ------------------ | ---------------------------------------------------------------------------------- | ------------- |
 | `latest`           | 最新稳定版，只在发布新版本时更新                                                                   | **日常使用选这个**   |
-| `0.1.0-2026.12.06` | 精确版本，对应一个 [Release](https://github.com/EricJia1242887631/afilmory-docker/releases) | 想锁定版本、不随意变动   |
+| `0.1.0-2026.12.15.12` | 精确版本，对应一个 [Release](https://github.com/EricJia1242887631/afilmory-docker/releases) | 想锁定版本、不随意变动   |
 | `0.1.0`            | 该上游基线的最新一版                                                                         | 只关心功能代        |
 | `edge`             | 跟随开发分支，每次提交都构建                                                                     | 尝鲜、测试，不建议长期运行 |
 
@@ -76,18 +82,12 @@
 
 **环境变量**
 
-点击「新增」，逐条添加（顺序无关，共 5 条）：
+全新部署**直接跳过这一步，不需要添加任何环境变量**。只有在宿主机 `9000` 端口被占用、
+需要把图片端口映射成其他端口时，才额外添加一条：
 
-| 名称                        | 值                                                              |
-| ------------------------- | -------------------------------------------------------------- |
-| `BETTER_AUTH_URL`         | `http://你的NAS的IP:1841`，例 `http://192.168.1.3:1841`，**不要加结尾斜杠** |
-| `AFILMORY_ADMIN_EMAIL`    | 你的邮箱，如 `admin@example.com`                                     |
-| `AFILMORY_ADMIN_PASSWORD` | 你的密码，至少 8 位                                                    |
-| `AFILMORY_ADMIN_USERNAME` | `root`                                                         |
-| `TZ`                      | `Asia/Shanghai`                                                |
-| `AFILMORY_MINIO_PUBLIC_ENDPOINT` | 可选。浏览器访问图片用的地址，如 `http://192.168.1.3:9000`。不填时自动按 `BETTER_AUTH_URL` 的主机名 + 9000 推导；9000 映射到其他端口、或通过 HTTPS 域名访问时必须显式填写 |
-
-> `BETTER_AUTH_URL` 必须与你**浏览器地址栏里的地址完全一致**（协议、IP、端口都要对）。换了端口或改用域名访问，这项也要跟着改。
+| 名称 | 值 |
+| --- | --- |
+| `AFILMORY_MINIO_PUBLIC_ENDPOINT` | 可选。浏览器访问图片用的地址，如 `http://192.168.1.3:9001`（按实际映射的宿主机端口填写） |
 
 1. 点击 **完成**，容器开始启动。
 
@@ -107,12 +107,7 @@ services:
       - "9000:9000"
     volumes:
       - ./data:/data
-    environment:
-      - BETTER_AUTH_URL=http://192.168.1.3:1841
-      - AFILMORY_ADMIN_EMAIL=admin@example.com
-      - AFILMORY_ADMIN_PASSWORD=your-password-here
-      - AFILMORY_ADMIN_USERNAME=root
-      - TZ=Asia/Shanghai
+    # 全新部署无需任何环境变量；站点地址、时区、管理员账号都在首次打开的 /platform/setup 向导里设置
     restart: unless-stopped
 ```
 
@@ -121,18 +116,27 @@ services:
 ## 三、首次使用
 
 1. 容器启动约 1-2 分钟（首次需初始化数据库）。
-2. 浏览器打开管理后台：
-   ```
-   http://NAS的IP:1841/platform/login
-   ```
-3. 使用你设置的管理员邮箱和密码登录，登录后直接进入相册管理后台。
-4. 在后台完成（后台界面为英文）：
-   - **Settings → Site**：填写站点名称、主题色、头像等基本信息；
-   - **Photos**：上传照片（照片会保存到内置 MinIO，即 NAS 本地 `/data/minio`）。
-5. 相册前台地址：
+2. 浏览器打开：
    ```
    http://NAS的IP:1841/
    ```
+   首次启动还没有任何账号，会自动跳转到首次安装向导：
+   ```
+   http://NAS的IP:1841/platform/setup
+   ```
+3. 在向导中填写：
+   - 管理员账号：登录邮箱、用户名（默认 `root`）、密码（至少 8 位）
+   - 站点信息：站点名称、**站点访问地址**（默认已填当前浏览器地址，如 `http://192.168.1.3:1841`，之后可在后台修改）、站点时区（默认按浏览器时区）
+4. 点击「创建并进入后台」，创建成功后会自动登录并进入相册管理后台。
+5. 之后可在后台完成（后台界面为英文）：
+   - **Settings → Site**：修改站点名称、站点地址、时区、主题色、头像与站点图标等；
+   - **Photos**：上传照片（照片会保存到内置 MinIO，即 NAS 本地 `/data/minio`）。
+6. 相册前台地址：
+   ```
+   http://NAS的IP:1841/
+   ```
+
+> 初始化完成前，除安装向导与健康检查外的 API 都会返回 503，其他人无法抢先注册账号；第一个完成初始化的人即为管理员（先到先得），请尽快完成。
 
 ---
 
@@ -159,11 +163,11 @@ Afilmory 会读取 `X-Forwarded-Host` 和 `X-Forwarded-Proto` 请求头来自动
 
 1. 在 Container Manager 的「映像」中重新下载 `latest` 标签（`latest` 只在发布新版本时更新，不会跟着开发分支变动）；
 2. 停止并删除旧容器（**不要删除 `/data` 文件夹**）；
-3. 用相同的端口、存储空间和环境变量重新运行新镜像。
+3. 用相同的端口、存储空间重新运行新镜像（旧版环境变量可保留，会自动迁移到站点设置）。
 
 数据会自动迁移保留。
 
-> 想锁定版本可改用精确标签，如 `0.1.0-2026.12.06`，避免每次升级。完整版本列表见  
+> 想锁定版本可改用精确标签，如 `0.1.0-2026.12.15.12`，避免每次升级。完整版本列表见  
 > [Releases](https://github.com/EricJia1242887631/afilmory-docker/releases)。
 
 ---
@@ -173,8 +177,9 @@ Afilmory 会读取 `X-Forwarded-Host` 和 `X-Forwarded-Proto` 请求头来自动
 **Q1：打开页面提示无法访问？**  
 确认容器已启动且端口映射正确；首次启动需要初始化数据库并执行迁移，请等待 2-3 分钟。可通过容器日志观察进度，看到 `[core] Starting Afilmory...` 后即可访问。
 
-**Q2：登录提示账号不存在或密码错误？**  
-管理员账号仅在首次启动时创建。若首次启动时未设置 `AFILMORY_ADMIN_EMAIL`/`AFILMORY_ADMIN_PASSWORD`，系统会使用默认账号并生成随机密码（可在容器日志中查看）。如需重新初始化，请删除 `/data` 文件夹后重建容器（会清空所有数据）。
+**Q2：打开页面直接跳到 `/platform/setup`，或者提示账号不存在？**  
+全新安装没有任何账号时，首页会自动跳到安装向导，这是正常流程：按向导创建第一个管理员即可。
+如果看到「站点已完成初始化」但忘记密码，请用 Q5 重置，不要删 `/data`；只有确实想清空所有数据重新开始时才删除 `/data`。
 
 > 请务必使用 `/platform/login` 登录，而不是 `/platform/root-login`（后者是平台多租户模式下的 root 子域入口，IP 直连时会被重定向）。
 
@@ -185,30 +190,30 @@ Afilmory 会读取 `X-Forwarded-Host` 和 `X-Forwarded-Proto` 请求头来自动
 Container Manager → 容器 → 选中 afilmory → 日志。
 
 **Q5：忘记管理员密码了怎么办？**  
-无需删数据，可直接用容器内置的重置命令改密码。在 Container Manager 中打开该容器的「终端机」，执行：
+无需删数据，容器内直接执行重置命令。在 Container Manager 中打开该容器的「终端机」，执行：
 
 ```bash
-export CONFIG_ENCRYPTION_KEY="$(cat /data/secret/config-encryption-key)"
-export DATABASE_URL="postgresql://afilmory:$(cat /data/secret/pg-password)@127.0.0.1:5432/afilmory"
-export REDIS_URL="redis://127.0.0.1:6379/0"
-node /app/dist/main.js --reset-superadmin-password \
-  --email you@example.com \
-  --password 你的新密码（至少8位）
+# 重置第一个 superadmin，自动生成随机新密码并打印在输出里
+afilmory-reset-superadmin
+
+# 或者指定账号 / 密码
+afilmory-reset-superadmin --email you@example.com --password '至少8位的新密码'
 ```
 
-**Q6：想改管理员邮箱或密码？**  
-管理员账号只在首次启动时创建，之后修改环境变量不会覆盖已有账号。改邮箱/密码请用上面的 Q5 命令；或删除 `/data` 重新初始化（会清空全部数据）。
+重置后该账号的旧登录会话会全部失效，用新密码重新登录即可。
+
+**Q6：想改管理员密码或站点地址、时区？**  
+改密码用上面的 Q5 命令。站点名称、站点访问地址、站点时区在后台 **Settings → Site → 基础信息** 里修改，保存后立即生效；站点地址改变后，图片对外域名会自动跟着同步。
 
 **Q7：重新下载了 `latest`，重启后还是旧版本？**  
-群晖的「停止 → 启动」不会更换镜像，容器创建时就锁定了当时的镜像 ID。必须：注册表里重新下载 `latest`（提示覆盖选「是」）→ **删除旧容器（保留 `/data`）→ 用相同端口、存储空间、环境变量重新创建**。若用「项目」部署，直接在该项目点「构建」即可。
+群晖的「停止 → 启动」不会更换镜像，容器创建时就锁定了当时的镜像 ID。必须：注册表里重新下载 `latest`（提示覆盖选「是」）→ **删除旧容器（保留 `/data`）→ 用相同端口、存储空间重新创建**。若用「项目」部署，直接在该项目点「构建」即可。
 
 **Q8：密码正确、日志显示登录成功，但页面又弹回登录页？**  
 按顺序排查：
 
-1. `BETTER_AUTH_URL` 是否与你地址栏的地址**完全一致**（协议 + IP + 端口，无结尾斜杠）；
-2. 浏览器里可能残留旧会话 Cookie —— F12 → Application → **Clear site data**，或直接用无痕窗口重试；
-3. 若通过反向代理/域名访问，把该域名加进 `AFILMORY_TRUSTED_ORIGINS`，并确认反代传了 `X-Forwarded-Host`、`X-Forwarded-Proto`；
-4. 以上都对仍失败，看容器日志里有没有 `Invalid origin` 或 `Invalid password`。
+1. 浏览器里可能残留旧会话 Cookie —— F12 → Application → **Clear site data**，或用无痕窗口重试；
+2. 若通过反向代理/域名访问，确认反代传了 `X-Forwarded-Host`、`X-Forwarded-Proto`，并把后台「站点设置 → 站点访问地址」改成实际访问地址；
+3. 看容器日志里有没有 `Invalid origin` 或 `Invalid password`；必要时把额外访问域名加入 `AFILMORY_TRUSTED_ORIGINS`（逗号分隔，含协议）。
 
 **Q9：登录后打开前台首页，显示 403「空间已被保留 / 该主机名被系统保留」？**  
 这是「root 系统租户不得承载公开站点」的边界判定。`0.1.0-2026.12.06.4` 之前的镜像在单机自托管（`AFILMORY_SINGLE_TENANT=true`）模式下只放行了 `/platform` 后台，前台 `/` 仍被当作保留空间拦截。
@@ -224,7 +229,7 @@ node /app/dist/main.js --reset-superadmin-password \
 
 1. **没有映射 9000 端口**：`docker-compose` 的 `ports` 里必须有 `- "9000:9000"`；
 2. **MinIO 只监听回环**：`0.1.0-2026.12.06.8` 之前的镜像把 `--address` 写死为 `127.0.0.1:9000`，即使映射了端口外部也连不上。升级到 `.8` 及以上即可；
-3. **照片 URL 用了内部地址**：`.8` 起会按 `BETTER_AUTH_URL` 自动推导对外地址（`http://NAS的IP:9000`），并自动修正历史照片记录；若你的 9000 映射到别的端口，显式设置 `AFILMORY_MINIO_PUBLIC_ENDPOINT`。
+3. **照片 URL 用了内部地址**：从 `.8` 起会按站点地址推导对外地址（`http://NAS的IP:9000`），并自动修正历史照片记录；现在站点地址在安装向导 / 后台「站点设置」里维护，若你的 9000 映射到别的端口，显式设置 `AFILMORY_MINIO_PUBLIC_ENDPOINT`。
 
 > 升级后请**删除旧容器重建**（保留 `/data`），仅重启不会应用新的端口映射。
 

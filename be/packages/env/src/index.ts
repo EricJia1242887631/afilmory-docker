@@ -64,13 +64,6 @@ export const env = createEnv({
     APNS_PRIVATE_KEY: z.string().min(1).optional(),
     APNS_BUNDLE_ID: z.string().min(1).default('app.afilmory'),
 
-    DEFAULT_SUPERADMIN_EMAIL: z.email().default('root@local.host'),
-    DEFAULT_SUPERADMIN_USERNAME: z
-      .string()
-      .min(1)
-      .regex(/^[\w-]+$/)
-      .default('root'),
-
     // INTERNAL
     TEST: z.any().default(false),
   },

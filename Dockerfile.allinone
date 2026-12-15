@@ -106,7 +106,8 @@ RUN if [ -f dist/package.json ]; then \
 COPY rootfs/ /
 
 RUN chmod +x /etc/cont-init.d/*.sh \
-  && chmod +x /etc/s6-overlay/s6-rc.d/*/run
+  && chmod +x /etc/s6-overlay/s6-rc.d/*/run \
+  && chmod +x /usr/local/bin/afilmory-*
 
 # 持久化数据目录
 VOLUME /data

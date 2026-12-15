@@ -1,6 +1,7 @@
 export const ROUTE_PATHS = {
   LOGIN: '/login',
   ROOT_LOGIN: '/root-login',
+  SETUP: '/setup',
   WELCOME: '/welcome',
   TENANT_MISSING: '/tenant-missing',
   TENANT_RESTRICTED: '/tenant-restricted',
@@ -13,6 +14,7 @@ export const ROUTE_PATHS = {
 export const PUBLIC_ROUTES = new Set<string>([
   ROUTE_PATHS.LOGIN,
   ROUTE_PATHS.ROOT_LOGIN,
+  ROUTE_PATHS.SETUP,
   ROUTE_PATHS.WELCOME,
   ROUTE_PATHS.TENANT_MISSING,
   ROUTE_PATHS.TENANT_RESTRICTED,

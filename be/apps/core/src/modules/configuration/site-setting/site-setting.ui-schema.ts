@@ -1,3 +1,5 @@
+import { COMMON_TIME_ZONES } from '@core/helpers/timezone.helper'
+
 import type { UiSchemaTFunction } from '../../ui/ui-schema/ui-schema.i18n'
 import { identityUiSchemaT } from '../../ui/ui-schema/ui-schema.i18n'
 import type { UiNode, UiSchema } from '../../ui/ui-schema/ui-schema.type'
@@ -73,6 +75,21 @@ export function createSiteSettingUiSchema(t: UiSchemaTFunction): UiSchema<SiteSe
               autoComplete: 'url',
             },
             icon: 'globe',
+          },
+          {
+            type: 'field',
+            id: 'site-timezone',
+            title: t('site.sections.basic.fields.site-timezone.title'),
+            description: t('site.sections.basic.fields.site-timezone.description'),
+            helperText: t('site.sections.basic.fields.site-timezone.helper'),
+            key: 'site.timezone',
+            required: true,
+            component: {
+              type: 'select',
+              placeholder: t('site.sections.basic.fields.site-timezone.placeholder'),
+              options: [...COMMON_TIME_ZONES],
+            },
+            icon: 'clock',
           },
           {
             type: 'field',

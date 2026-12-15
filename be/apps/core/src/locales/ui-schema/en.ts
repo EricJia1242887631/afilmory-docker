@@ -126,6 +126,12 @@ const enUiSchema = {
             description: 'Public base URL, must be an absolute URL.',
             placeholder: 'https://example.com',
           },
+          'site-timezone': {
+            title: 'Site timezone',
+            description: 'Timezone used for server logs, database sessions and time display.',
+            placeholder: 'Asia/Shanghai',
+            helper: 'Applied immediately on the server. Existing stored wall-clock times are not converted.',
+          },
           'site-accent-color': {
             title: 'Accent color',
             description: 'Applied to buttons, links, and highlighted controls.',

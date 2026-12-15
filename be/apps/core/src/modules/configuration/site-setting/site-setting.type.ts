@@ -7,6 +7,7 @@ export const SITE_SETTING_KEYS = [
   'site.title',
   'site.description',
   'site.url',
+  'site.timezone',
   'site.accentColor',
   'site.logoUrl',
   'site.viewer.regions.labelPlacement',

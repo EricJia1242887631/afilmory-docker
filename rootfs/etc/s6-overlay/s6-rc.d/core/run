@@ -54,33 +54,21 @@ export AFILMORY_MINIO_ACCESS_KEY="${MINIO_ROOT_USER:-minioadmin}"
 export AFILMORY_MINIO_SECRET_KEY="${MINIO_ROOT_PASSWORD}"
 export AFILMORY_MINIO_REGION="us-east-1"
 
-# 浏览器拿到的照片 URL 由「对外地址 + 桶名 + 对象键」拼成。
+# 浏览器拿到的照片 URL 由「站点地址 + 桶名 + 对象键」拼成。
 # endpoint 只能是容器内部的 127.0.0.1:9000，绝不能泄漏给浏览器，
 # 否则 <img src="http://127.0.0.1:9000/..."> 会去请求用户自己的电脑。
-# 未显式指定时按 BETTER_AUTH_URL 的主机名 + 9000 推导，例如
-# http://192.168.1.3:1841 → http://192.168.1.3:9000
-if [ -z "${AFILMORY_MINIO_PUBLIC_ENDPOINT:-}" ] && [ -n "${BETTER_AUTH_URL:-}" ]; then
-  _minio_host="$(printf '%s' "$BETTER_AUTH_URL" \
-    | sed -E 's#^[A-Za-z][A-Za-z0-9+.-]*://##' \
-    | sed -E 's#/.*$##' \
-    | sed -E 's#:[0-9]+$##')"
-  if [ -n "${_minio_host}" ]; then
-    export AFILMORY_MINIO_PUBLIC_ENDPOINT="http://${_minio_host}:${AFILMORY_MINIO_PUBLIC_PORT:-9000}"
-  fi
-fi
-
+# 站点地址在安装向导 / 后台站点设置里维护（零环境变量），核心进程会按
+# 站点地址的主机名 + 9000 自动推导；只有宿主机 9000 改映射端口等特殊情况
+# 才需要显式设置 AFILMORY_MINIO_PUBLIC_ENDPOINT 覆盖。
 if [ -n "${AFILMORY_MINIO_PUBLIC_ENDPOINT:-}" ]; then
-  echo "[core] MinIO public endpoint=${AFILMORY_MINIO_PUBLIC_ENDPOINT}（请确保该端口已映射到宿主机）"
+  echo "[core] MinIO public endpoint override=${AFILMORY_MINIO_PUBLIC_ENDPOINT}（请确保该端口已映射到宿主机）"
 fi
 
-# BETTER_AUTH_URL 是登录会话 Cookie 的信任来源，务必设置为「实际访问的地址」。
-# 通过 HTTP（非 HTTPS）访问时，若不设置该变量，better-auth 在 production 模式下
-# 会给会话 Cookie 加上 Secure 标记，浏览器在 http 下不会保存 → 表现为“登录不上”。
+# BETTER_AUTH_URL 已降级为旧版兼容变量：新部署可以不设置，站点访问地址
+# 在首次打开 /platform/setup 时填写（之后可在后台「站点设置」修改）。
 if [ -n "${BETTER_AUTH_URL:-}" ]; then
   export BETTER_AUTH_URL
-  echo "[core] BETTER_AUTH_URL=${BETTER_AUTH_URL}"
-else
-  echo "[core] WARN: BETTER_AUTH_URL 未设置。若通过 HTTP 访问（如 http://NAS的IP:1841），登录会话 Cookie 将无法保存，导致无法登录。请设置 BETTER_AUTH_URL 为你的访问地址，例如 http://192.168.1.3:1841（不要以 / 结尾）。"
+  echo "[core] BETTER_AUTH_URL=${BETTER_AUTH_URL}（旧版兼容变量；可在后台站点设置中修改站点地址）"
 fi
 
 echo "[core] Running database migrations..."

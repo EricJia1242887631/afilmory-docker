@@ -1,7 +1,6 @@
 import { randomBytes } from 'node:crypto'
 
-import { authAccounts, authSessions, authUsers, generateId } from '@afilmory/db'
-import { env } from '@afilmory/env'
+import { authUsers, authAccounts, authSessions, generateId } from '@afilmory/db'
 import { eq } from 'drizzle-orm'
 
 import { APP_GLOBAL_PREFIX } from '../app.constants'
@@ -116,26 +115,24 @@ export async function handleResetSuperAdminPassword(options: ResetCliOptions): P
     const hashedPassword = await context.password.hash(rawPassword)
     const db = dbAccessor.get()
 
-    const targetEmail = options.email ?? env.DEFAULT_SUPERADMIN_EMAIL
+    const targetEmail = options.email?.trim().toLowerCase() || null
     const now = new Date().toISOString()
-    let resolvedEmail = targetEmail
+    let resolvedEmail = targetEmail ?? ''
     let revokedSessionsCount = 0
     let credentialAccountCreated = false
 
     await db.transaction(async (tx) => {
-      let superAdmin = await tx.query.authUsers.findFirst({
-        where: (users, { eq }) => eq(users.email, targetEmail),
-      })
+      let superAdmin = targetEmail
+        ? await tx.query.authUsers.findFirst({
+            where: (users, { eq }) => eq(users.email, targetEmail),
+          })
+        : await tx.query.authUsers.findFirst({
+            where: (users, { eq }) => eq(users.role, 'superadmin'),
+          })
 
       if (!superAdmin) {
-        superAdmin = await tx.query.authUsers.findFirst({
-          where: (users, { eq }) => eq(users.role, 'superadmin'),
-        })
-      }
-
-      if (!superAdmin) {
-        const message = options.email
-          ? `No superadmin account found for email "${options.email}"`
+        const message = targetEmail
+          ? `No account found for email "${targetEmail}"`
           : 'No superadmin account found'
         throw new Error(message)
       }
