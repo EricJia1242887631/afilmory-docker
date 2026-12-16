@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { LinearBorderPanel } from '~/components/common/LinearBorderPanel'
+import { useLocaleDateFormat } from '~/lib/use-locale-date-format'
 import { getRequestErrorMessage } from '~/lib/errors'
 import { buildTenantUrl } from '~/modules/auth/utils/domain'
 
@@ -29,11 +30,6 @@ import type { BillingPlanDefinition, StoragePlanDefinition, SuperAdminTenantSumm
 import { TenantDetailModal } from './TenantDetailModal'
 import { TenantUsageCell } from './TenantUsageCell'
 
-const DATE_FORMATTER = new Intl.DateTimeFormat('zh-CN', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-})
-
 export function TenantSubscriptionsPanel() {
   const [page, setPage] = useState(1)
   const [limit] = useState(10)
@@ -43,6 +39,7 @@ export function TenantSubscriptionsPanel() {
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const { t } = useTranslation()
+  const formatDate = useLocaleDateFormat()
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -202,7 +199,7 @@ export function TenantSubscriptionsPanel() {
   }
 
   return (
-    <LinearBorderPanel className="flex flex-col gap-4 bg-background-secondary p-4 sm:p-6">
+    <LinearBorderPanel className="flex flex-col gap-4 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
           <div className="w-full sm:w-[200px]">
@@ -255,7 +252,7 @@ export function TenantSubscriptionsPanel() {
       ) : (
         <>
           <div className="overflow-x-auto mt-4">
-            <table className="min-w-full divide-y divide-border/40 text-sm">
+            <table className="min-w-full divide-y divide-fill-tertiary/30 text-sm">
               <thead>
                 <tr className="text-text-tertiary text-xs uppercase tracking-wide">
                   <th
@@ -283,7 +280,7 @@ export function TenantSubscriptionsPanel() {
                   <th className="px-3 py-2 text-right">{t('superadmin.tenants.table.actions')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/20">
+              <tbody className="divide-y divide-fill-tertiary/20">
                 {tenants.map((tenant) => (
                   <tr key={tenant.id}>
                     <td className="px-3 py-3 align-top">
@@ -334,7 +331,7 @@ export function TenantSubscriptionsPanel() {
                       <StatusBadge status={tenant.status} banned={tenant.banned} />
                     </td>
                     <td className="px-3 py-3 align-top text-text-secondary text-xs">
-                      {formatDateLabel(tenant.createdAt)}
+                      {formatDate(tenant.createdAt)}
                     </td>
                     <td className="px-3 py-2 align-top text-right">
                       <div className="flex items-center justify-end gap-2">
@@ -370,7 +367,7 @@ export function TenantSubscriptionsPanel() {
               </tbody>
             </table>
           </div>
-          <div className="flex items-center justify-between border-t border-border/40 pt-4">
+          <div className="border-fill-tertiary/30 flex items-center justify-between border-t pt-4">
             <div className="text-xs text-text-tertiary">
               {t('superadmin.tenants.pagination.showing', {
                 start: (page - 1) * limit + 1,
@@ -515,21 +512,13 @@ function SortIcon({ field, sortBy, sortDir }: { field: string; sortBy: string; s
   return sortDir === 'asc' ? <ArrowUpIcon className="size-3 ml-1" /> : <ArrowDownIcon className="size-3 ml-1" />
 }
 
-function formatDateLabel(value: string): string {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) {
-    return value
-  }
-  return DATE_FORMATTER.format(date)
-}
-
 function TenantSkeleton() {
   return (
     <LinearBorderPanel className="space-y-4 p-6">
-      <div className="bg-fill/40 h-6 w-1/3 animate-pulse rounded" />
+      <div className="bg-fill/30 h-6 w-1/3 animate-pulse rounded-lg" />
       <div className="space-y-3">
         {Array.from({ length: 4 }, (_, index) => (
-          <div key={`tenant-skeleton-${index}`} className="bg-fill/20 h-14 animate-pulse rounded" />
+          <div key={`tenant-skeleton-${index}`} className="bg-fill/20 h-14 animate-pulse rounded-lg" />
         ))}
       </div>
     </LinearBorderPanel>

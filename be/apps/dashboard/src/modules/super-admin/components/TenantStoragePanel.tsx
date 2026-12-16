@@ -84,7 +84,7 @@ export function TenantStoragePanel() {
   }
 
   return (
-    <LinearBorderPanel className="flex flex-col gap-4 bg-background-secondary p-4 sm:p-6">
+    <LinearBorderPanel className="flex flex-col gap-4 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full sm:w-[240px]">
           <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-text-tertiary pointer-events-none" />
@@ -121,7 +121,7 @@ export function TenantStoragePanel() {
       ) : (
         <>
           <div className="overflow-x-auto mt-4">
-            <table className="min-w-full divide-y divide-border/40 text-sm">
+            <table className="min-w-full divide-y divide-fill-tertiary/30 text-sm">
               <thead>
                 <tr className="text-text-tertiary text-xs uppercase tracking-wide">
                   <th className="px-3 py-2 text-left">{t('superadmin.tenants.storage.columns.tenant')}</th>
@@ -130,7 +130,7 @@ export function TenantStoragePanel() {
                   <th className="px-3 py-2 text-right">{t('superadmin.tenants.storage.columns.files')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/20">
+              <tbody className="divide-y divide-fill-tertiary/20">
                 {rows.map(({ tenant, plan, usage }) => {
                   const capacityLabel = resolveCapacityLabel(plan)
                   const usageLabel = usage
@@ -181,7 +181,7 @@ export function TenantStoragePanel() {
               </tbody>
             </table>
           </div>
-          <div className="flex items-center justify-between border-t border-border/40 pt-4">
+          <div className="border-fill-tertiary/30 flex items-center justify-between border-t pt-4">
             <div className="text-xs text-text-tertiary">
               {t('superadmin.tenants.pagination.showing', {
                 start: (page - 1) * limit + 1,

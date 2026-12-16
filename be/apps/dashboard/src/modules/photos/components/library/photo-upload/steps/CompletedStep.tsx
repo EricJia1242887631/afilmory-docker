@@ -1,10 +1,12 @@
 import { Button } from '@afilmory/ui'
+import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 
 import { usePhotoUploadStore } from '../store'
 import { UploadFileList } from '../UploadFileList'
 
 export function CompletedStep() {
+  const { t } = useTranslation()
   const { uploadEntries, progress } = usePhotoUploadStore(
     useShallow((state) => ({
       uploadEntries: state.uploadEntries,
@@ -16,8 +18,8 @@ export function CompletedStep() {
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
       <div className="shrink-0 space-y-2">
-        <h2 className="text-text text-lg font-semibold">上传完成</h2>
-        <p className="text-text-tertiary text-sm">所有文件均已上传并处理完成，新的照片已加入图库。</p>
+        <h2 className="text-text text-lg font-semibold">{t('photos.upload.completed.title')}</h2>
+        <p className="text-text-tertiary text-sm">{t('photos.upload.completed.description')}</p>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto pr-1">
@@ -26,7 +28,7 @@ export function CompletedStep() {
 
       <div className="flex shrink-0 items-center justify-end">
         <Button type="button" variant="primary" size="sm" onClick={closeModal}>
-          完成
+          {t('photos.upload.completed.done')}
         </Button>
       </div>
     </div>

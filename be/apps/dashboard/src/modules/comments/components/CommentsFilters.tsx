@@ -39,7 +39,7 @@ export const CommentsFilters = memo(
     const hasActiveFilters = photoIdFilter || statusFilter !== 'all'
 
     return (
-      <LinearBorderPanel className="bg-background-tertiary">
+      <LinearBorderPanel>
         <div className="p-5">
           <h3 className="mb-4 text-sm font-medium text-text">{t('comments.filters.title')}</h3>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

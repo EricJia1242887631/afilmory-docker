@@ -27,7 +27,7 @@ export function DomainListItem({
   const { t } = useTranslation()
 
   return (
-    <LinearBorderPanel className="bg-background p-4 transition-all duration-200 hover:bg-fill/30">
+    <LinearBorderPanel className="p-4 transition-colors duration-200 hover:bg-fill/20">
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-4">
           <div className="flex justify-between">
@@ -56,12 +56,12 @@ export function DomainListItem({
           </div>
         </div>
         {domain.status !== 'verified' ? (
-          <LinearBorderPanel className="bg-fill/50 p-3">
+          <LinearBorderPanel className="border-fill-tertiary/30 bg-background rounded-lg p-3">
             <div className="space-y-3">
               <p className="text-xs font-medium uppercase tracking-wide text-text-secondary">
                 {t('settings.domain.dns.cname.title')}
               </p>
-              <div className="space-y-2 rounded-lg border border-fill bg-background p-3">
+              <div className="space-y-2 rounded-lg border border-fill-tertiary/30 bg-background p-3">
                 <KeyValueRow label={t('settings.domain.dns.type')} value="CNAME" />
                 <KeyValueRow label={t('settings.domain.dns.name')} value={domain.domain} copyable monospace />
                 <KeyValueRow
@@ -77,7 +77,7 @@ export function DomainListItem({
                 </FormHelperText>
               </div>
 
-              <div className="space-y-2 rounded-lg border border-fill bg-background p-3">
+              <div className="space-y-2 rounded-lg border border-fill-tertiary/30 bg-background p-3">
                 <KeyValueRow
                   label={t('settings.domain.provider.hostname')}
                   value={domain.hostnameStatus ?? 'unknown'}

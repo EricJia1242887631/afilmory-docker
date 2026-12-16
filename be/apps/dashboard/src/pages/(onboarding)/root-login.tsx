@@ -1,12 +1,14 @@
 import { Button, Input, Label, LinearBorderContainer } from '@afilmory/ui'
 import { CircleAlert } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { useLogin } from '~/modules/auth/hooks/useLogin'
 import { buildRootTenantUrl, canUseRootSubdomain, getTenantSlugFromHost } from '~/modules/auth/utils/domain'
 
 export function Component() {
+  const { t } = useTranslation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isRedirecting, setIsRedirecting] = useState(false)
@@ -92,20 +94,13 @@ export function Component() {
     return (
       <div className="relative flex min-h-dvh flex-1 flex-col">
         <div className="bg-background flex flex-1 items-center justify-center px-4 py-8">
-          <LinearBorderContainer className="w-full max-w-[600px]">
+          <LinearBorderContainer className="border-fill-tertiary/40 w-full max-w-[600px] overflow-hidden rounded-xl border">
             <div className="bg-background-tertiary w-full p-6 sm:p-10">
               <div className="space-y-5">
-                <h1 className="text-text text-2xl font-semibold">Redirecting to the root portal</h1>
-                <p className="text-text-secondary text-sm">
-                  The root administrator interface is only available on the dedicated
-                  {' '}
-                  <code>root.</code>
-                  {' '}
-                  subdomain.
-                  We&apos;re sending you there now.
-                </p>
+                <h1 className="text-text text-2xl font-semibold">{t('auth.root-login.redirecting-title')}</h1>
+                <p className="text-text-secondary text-sm">{t('auth.root-login.redirecting-description')}</p>
                 <div className="text-text-tertiary text-xs">
-                  {isRedirecting ? 'Redirecting…' : 'If nothing happens, use the button below.'}
+                  {isRedirecting ? t('auth.root-login.redirecting-status') : t('auth.root-login.redirecting-fallback')}
                 </div>
                 <Button
                   type="button"
@@ -116,7 +111,7 @@ export function Component() {
                     window.location.href = rootLoginHref
                   }}
                 >
-                  Go to root portal
+                  {t('auth.root-login.go-portal')}
                 </Button>
                 <Button
                   type="button"
@@ -135,7 +130,7 @@ export function Component() {
                     }
                   }}
                 >
-                  Stay on this address
+                  {t('auth.root-login.stay')}
                 </Button>
               </div>
             </div>
@@ -148,15 +143,12 @@ export function Component() {
   return (
     <div className="relative flex min-h-dvh flex-1 flex-col">
       <div className="bg-background flex flex-1 items-center justify-center px-4 py-8">
-        <LinearBorderContainer className="w-full max-w-[600px]">
+        <LinearBorderContainer className="border-fill-tertiary/40 w-full max-w-[600px] overflow-hidden rounded-xl border">
           <form onSubmit={handleSubmit} className="bg-background-tertiary relative w-full">
             <div className="space-y-8 p-6 sm:p-10">
               <header className="space-y-2">
-                <h1 className="text-text text-2xl font-bold sm:text-3xl">Root Administrator Login</h1>
-                <p className="text-text-secondary text-sm">
-                  Use the credentials that were generated during the first deployment to manage global system settings
-                  and infrastructure.
-                </p>
+                <h1 className="text-text text-2xl font-bold sm:text-3xl">{t('auth.root-login.title')}</h1>
+                <p className="text-text-secondary text-sm">{t('auth.root-login.description')}</p>
               </header>
 
               {error && (
@@ -169,11 +161,11 @@ export function Component() {
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t('auth.root-login.email')}</Label>
                 <Input
                   id="email"
                   type="email"
-                  placeholder="root@example.com"
+                  placeholder={t('auth.root-login.email-placeholder')}
                   value={email}
                   onChange={handleEmailChange}
                   disabled={isLoading}
@@ -184,11 +176,11 @@ export function Component() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{t('auth.root-login.password')}</Label>
                 <Input
                   id="password"
                   type="password"
-                  placeholder="Enter your password"
+                  placeholder={t('auth.root-login.password-placeholder')}
                   value={password}
                   onChange={handlePasswordChange}
                   disabled={isLoading}
@@ -204,15 +196,12 @@ export function Component() {
                 className="w-full"
                 disabled={!email.trim() || !password.trim()}
                 isLoading={isLoading}
-                loadingText="Signing in..."
+                loadingText={t('auth.root-login.submitting')}
               >
-                Sign In
+                {t('auth.root-login.submit')}
               </Button>
 
-              <p className="text-text-tertiary text-xs">
-                Lost access to the root credentials? An operator with server access can rotate them without rebuilding
-                the container:
-              </p>
+              <p className="text-text-tertiary text-xs">{t('auth.root-login.lost-access')}</p>
 
               <pre className="bg-background text-text-tertiary overflow-x-auto rounded p-3 text-[11px] leading-relaxed">
                 {`docker exec -it afilmory sh -c 'source /data/secret/env && \\
@@ -223,10 +212,10 @@ export function Component() {
               </pre>
 
               <p className="text-text-tertiary text-xs">
-                Tenant administrators should continue to use the regular
+                {t('auth.root-login.tenant-admin')}
                 {' '}
                 <Link to="/login" className="text-accent underline-offset-4 hover:underline">
-                  workspace login page
+                  {t('auth.root-login.workspace-login')}
                 </Link>
                 .
               </p>

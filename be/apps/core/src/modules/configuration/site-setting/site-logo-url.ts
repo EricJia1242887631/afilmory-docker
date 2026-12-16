@@ -11,6 +11,9 @@
  */
 export const SITE_LOGO_URL_MAX_LENGTH = 2048
 
+/** 作者给定的默认站点图标（相册左上角、favicon、后台品牌统一使用） */
+export const DEFAULT_SITE_LOGO_URL = 'https://cdn.jsdelivr.net/gh/Innei/static@master/avatar.png'
+
 const UNSAFE_SCHEME_PATTERN = /^(?:javascript|data|vbscript|file):/i
 const SITE_RELATIVE_PATTERN = /^\/(?!\/)\S*$/
 const PROTOCOL_RELATIVE_PATTERN = /^\/\/[^/\s]\S*$/

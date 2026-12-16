@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { escapeJsonForScript } from '@afilmory/utils/escape-json-for-script'
 import { SiteSettingService } from '@core/modules/configuration/site-setting/site-setting.service'
 import { injectable } from 'tsyringe'
 
@@ -61,12 +62,65 @@ export class StaticDashboardService extends StaticAssetService {
     // 读取配置失败不能连累登录页加载，因此整体降级为「只注入 basename」。
     try {
       const siteConfig = await this.siteSettingService.getSiteConfig()
+      this.injectRuntimeSiteConfig(document, siteConfig)
+      this.injectDocumentMetadata(document, siteConfig)
       injectSiteIconLinks(document, siteConfig.logo)
       injectSitePwaMeta(document, siteConfig)
     }
     catch (error) {
-      this.logger.warn('Failed to inject site icon into dashboard shell', { error })
+      this.logger.warn('Failed to inject site branding into dashboard shell', { error })
     }
+  }
+
+  private injectRuntimeSiteConfig(
+    document: StaticAssetDocument,
+    siteConfig: Awaited<ReturnType<SiteSettingService['getSiteConfig']>>,
+  ): void {
+    const head = document.head ?? document.querySelector('head')
+    if (!head) {
+      return
+    }
+
+    let script = document.querySelector<HTMLScriptElement>('#afilmory-site-config')
+    if (!script) {
+      script = document.createElement('script')
+      script.id = 'afilmory-site-config'
+      head.append(script)
+    }
+
+    const payload = escapeJsonForScript(JSON.stringify(siteConfig))
+    script.textContent = `window.__SITE_CONFIG__ = ${payload};`
+  }
+
+  private injectDocumentMetadata(
+    document: StaticAssetDocument,
+    siteConfig: Awaited<ReturnType<SiteSettingService['getSiteConfig']>>,
+  ): void {
+    const title = siteConfig.title?.trim() || siteConfig.name?.trim()
+    if (title) {
+      const titleElement = document.querySelector('title')
+      if (titleElement) {
+        titleElement.textContent = title
+      }
+    }
+
+    const description = siteConfig.description?.trim()
+    if (!description) {
+      return
+    }
+
+    const head = document.head ?? document.querySelector('head')
+    if (!head) {
+      return
+    }
+
+    let descriptionMeta = head.querySelector('meta[name="description"]')
+    if (!descriptionMeta) {
+      descriptionMeta = document.createElement('meta')
+      descriptionMeta.setAttribute('name', 'description')
+      head.append(descriptionMeta)
+    }
+    descriptionMeta.setAttribute('content', description)
   }
 
   private injectBasenameScript(document: StaticAssetDocument): void {

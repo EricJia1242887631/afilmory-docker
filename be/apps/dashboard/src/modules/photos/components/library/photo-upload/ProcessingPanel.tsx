@@ -1,4 +1,5 @@
 import { ScrollArea } from '@afilmory/ui'
+import { useTranslation } from 'react-i18next'
 
 import { LinearBorderPanel } from '~/components/common/LinearBorderPanel'
 
@@ -17,23 +18,26 @@ const LOG_LEVEL_CONFIG: Record<ProcessingLogEntry['level'], { label: string; cla
   error: { label: 'ERR', className: 'text-rose-300' },
 }
 
-const formatTimestamp = (timestamp: number) => {
-  try {
-    return new Intl.DateTimeFormat('zh-CN', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    }).format(timestamp)
-  } catch {
-    return new Date(timestamp).toLocaleTimeString('zh-CN')
-  }
-}
-
 export function ProcessingPanel({ state, logs }: ProcessingPanelProps) {
+  const { t, i18n } = useTranslation()
+  const locale = i18n.resolvedLanguage || i18n.language || undefined
+
+  const formatTimestamp = (timestamp: number) => {
+    try {
+      return new Intl.DateTimeFormat(locale, {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      }).format(timestamp)
+    } catch {
+      return new Date(timestamp).toLocaleTimeString(locale)
+    }
+  }
+
   if (!state) {
     return (
-      <LinearBorderPanel className="bg-background/40 px-3 py-4 text-center text-xs text-text-tertiary">
-        正在等待服务器处理开始...
+      <LinearBorderPanel className="px-3 py-4 text-center text-xs text-text-tertiary">
+        {t('photos.upload.panel.waiting')}
       </LinearBorderPanel>
     )
   }
@@ -46,42 +50,42 @@ export function ProcessingPanel({ state, logs }: ProcessingPanelProps) {
           const ratio = stageState.total === 0 ? 1 : Math.min(1, stageState.processed / stageState.total)
           const config = STAGE_CONFIG[stage]
           return (
-            <LinearBorderPanel key={stage} className="bg-fill/10 px-3 py-2">
+            <LinearBorderPanel key={stage} className="border-fill-tertiary/30 bg-background rounded-lg border px-3 py-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-text font-medium">{config.label}</span>
+                <span className="text-text font-medium">{t(config.labelKey)}</span>
                 <span className="text-text-tertiary">
                   {stageState.status === 'completed'
-                    ? '已完成'
+                    ? t('photos.upload.panel.completed')
                     : stageState.total === 0
-                      ? '无需处理'
+                      ? t('photos.upload.panel.noop')
                       : `${stageState.processed} / ${stageState.total}`}
                 </span>
               </div>
               <div className="bg-fill/20 mt-2 h-1.5 rounded-full">
                 <div className="bg-accent h-full rounded-full" style={{ width: `${ratio * 100}%` }} />
               </div>
-              <p className="text-text-tertiary mt-1 text-[11px]">{config.description}</p>
+              <p className="text-text-tertiary mt-1 text-[11px]">{t(config.descriptionKey)}</p>
             </LinearBorderPanel>
           )
         })}
       </div>
       <div className="grid grid-cols-2 gap-2">
         {SUMMARY_FIELDS.map((field) => (
-          <LinearBorderPanel key={field.key} className="bg-background/40 px-3 py-2 text-xs">
-            <p className="text-text-tertiary uppercase tracking-wide">{field.label}</p>
+          <LinearBorderPanel key={field.key} className="border-fill-tertiary/30 bg-background rounded-lg border px-3 py-2 text-xs">
+            <p className="text-text-tertiary uppercase tracking-wide">{t(field.labelKey)}</p>
             <p className="text-text mt-1 text-lg font-semibold">{state.summary[field.key]}</p>
           </LinearBorderPanel>
         ))}
       </div>
 
-      <LinearBorderPanel className="bg-background/50 px-3 py-2">
+      <LinearBorderPanel className="border-fill-tertiary/30 bg-background rounded-lg border px-3 py-2">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-text font-medium">服务器日志</span>
-          <span className="text-text-tertiary">{logs.length} 条</span>
+          <span className="text-text font-medium">{t('photos.upload.panel.logs.title')}</span>
+          <span className="text-text-tertiary">{t('photos.upload.panel.logs.count', { count: logs.length })}</span>
         </div>
         <ScrollArea rootClassName="mt-2 h-36 -mx-3 px-3">
           {logs.length === 0 ? (
-            <p className="text-text-tertiary text-xs">等待日志输出...</p>
+            <p className="text-text-tertiary text-xs">{t('photos.upload.panel.logs.waiting')}</p>
           ) : (
             <ul className="space-y-1.5 text-xs font-mono flex flex-col-reverse">
               {logs.map((log) => {

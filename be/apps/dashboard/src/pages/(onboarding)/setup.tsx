@@ -30,7 +30,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-dvh flex-1 flex-col">
       <div className="bg-background flex flex-1 items-center justify-center px-4 py-8">
-        <LinearBorderContainer className="w-full max-w-[620px]">
+        <LinearBorderContainer className="border-fill-tertiary/40 w-full max-w-[620px] overflow-hidden rounded-xl border">
           <div className="bg-background-tertiary relative w-full">
             <div className="p-5 sm:p-10">{children}</div>
           </div>

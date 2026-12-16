@@ -2,6 +2,7 @@ import '../styles/index.css'
 
 import { createRoot } from 'react-dom/client'
 
+import { StandaloneBranding } from '~/components/common/StandaloneBranding'
 import { I18nProvider } from '~/providers/i18n-provider'
 
 import { TenantSuspendedStandalone } from '../modules/welcome/components/TenantSuspendedStandalone'
@@ -14,6 +15,7 @@ if (!root) {
 
 createRoot(root).render(
   <I18nProvider>
+    <StandaloneBranding titleKey="welcome.tenant-suspended.title" />
     <TenantSuspendedStandalone />
   </I18nProvider>,
 )

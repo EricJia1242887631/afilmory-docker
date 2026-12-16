@@ -41,7 +41,7 @@ export const LoginStep: FC<LoginStepProps> = ({ user, isAuthenticated, onContinu
 
       {!isAuthenticated ? (
         <div className="space-y-4">
-          <div className="bg-fill/40 rounded border border-white/5 px-6 py-5">
+          <div className="border-fill-tertiary/30 bg-background rounded-lg border px-6 py-5">
             <p className="text-text-secondary text-sm">{t('auth.registration.steps.login.provider_hint')}</p>
           </div>
           <SocialAuthButtons
@@ -52,7 +52,7 @@ export const LoginStep: FC<LoginStepProps> = ({ user, isAuthenticated, onContinu
           />
         </div>
       ) : (
-        <div className="bg-fill/40 rounded border border-white/5 p-6">
+        <div className="border-fill-tertiary/30 bg-background rounded-lg border p-6">
           <p className="text-text-secondary text-sm">{t('auth.registration.steps.login.signed_in_as')}</p>
           <div className="text-text mt-2 text-lg font-semibold">{user?.name || user?.email}</div>
           <div className="text-text-tertiary text-sm">{user?.email}</div>

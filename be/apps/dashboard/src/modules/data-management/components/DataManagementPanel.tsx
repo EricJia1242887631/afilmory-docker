@@ -217,7 +217,7 @@ export function DataManagementPanel() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <LinearBorderPanel className="bg-background-secondary/40 p-4 sm:p-6">
+      <LinearBorderPanel className="p-4 sm:p-6">
         <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-3 sm:space-y-4">
             <span className="inline-flex items-center gap-2 text-sm sm:text-xs font-semibold text-accent">
@@ -237,7 +237,7 @@ export function DataManagementPanel() {
               <LinearBorderPanel
                 key={stat.id}
                 className={clsxm(
-                  'bg-background-tertiary/60 px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm backdrop-blur',
+                  'border-fill-tertiary/30 bg-background rounded-lg border px-3 sm:px-4 py-2.5 sm:py-3',
                   summaryQuery.isLoading && 'animate-pulse',
                 )}
               >
@@ -256,7 +256,7 @@ export function DataManagementPanel() {
         </div>
       </LinearBorderPanel>
 
-      <LinearBorderPanel className="bg-background-secondary/40 p-4 sm:p-6">
+      <LinearBorderPanel className="p-4 sm:p-6">
         <div className="flex flex-col gap-3 sm:gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-1.5 sm:space-y-2">
             <div className="flex items-center gap-1.5 sm:gap-2 text-red">
@@ -283,7 +283,7 @@ export function DataManagementPanel() {
         <p className="text-text-tertiary mt-3 sm:mt-4 text-[11px] sm:text-xs">{t(dataManagementKeys.truncate.note)}</p>
       </LinearBorderPanel>
 
-      <LinearBorderPanel className="bg-red-500/5 p-4 sm:p-6">
+      <LinearBorderPanel className="border-red/30 bg-red/5 rounded-lg p-4 sm:p-6">
         <div className="flex flex-col gap-3 sm:gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-1.5 sm:space-y-2">
             <div className="flex items-center gap-1.5 sm:gap-2 text-red">

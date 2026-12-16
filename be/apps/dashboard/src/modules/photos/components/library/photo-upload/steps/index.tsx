@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { useShallow } from 'zustand/shallow'
 
@@ -19,6 +20,7 @@ const STEP_COMPONENTS: Record<WorkflowPhase, () => React.JSX.Element> = {
 }
 
 export function PhotoUploadSteps() {
+  const { t } = useTranslation()
   const { phase, errorMessage } = usePhotoUploadStore(
     useShallow((state) => ({
       phase: state.phase,
@@ -29,7 +31,7 @@ export function PhotoUploadSteps() {
 
   useEffect(() => {
     if (phase === 'error' && errorMessage && lastErrorRef.current !== errorMessage) {
-      toast.error('上传失败', { description: errorMessage })
+      toast.error(t('photos.upload.error.title'), { description: errorMessage })
       lastErrorRef.current = errorMessage
       return
     }

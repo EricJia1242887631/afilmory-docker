@@ -9,7 +9,7 @@ import { getRequestErrorMessage } from '~/lib/errors'
 
 import { getConflictTypeLabel, PHOTO_CONFLICT_TYPE_CONFIG } from '../../constants'
 import type { PhotoSyncConflict, PhotoSyncResolution, PhotoSyncSnapshot } from '../../types'
-import { BorderOverlay, MetadataSnapshot } from './PhotoSyncResultPanel'
+import { MetadataSnapshot } from './PhotoSyncResultPanel'
 
 const photoSyncConflictsKeys = {
   title: 'photos.sync.conflicts.title',
@@ -396,8 +396,7 @@ export function PhotoSyncConflictsPanel({
   }
 
   return (
-    <div className="bg-background-tertiary relative overflow-hidden rounded-lg">
-      <BorderOverlay />
+    <div className="border-fill-tertiary/40 bg-background-tertiary relative overflow-hidden rounded-xl border">
       <div className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -500,9 +499,8 @@ export function PhotoSyncConflictsPanel({
                       ...Spring.presets.smooth,
                       delay: index * 0.04,
                     }}
-                    className="border-border/20 bg-fill/10 relative overflow-hidden rounded-lg border"
+                    className="border-fill-tertiary/30 bg-background relative overflow-hidden rounded-lg border"
                   >
-                    <BorderOverlay />
                     <div className="flex items-start gap-3 p-5">
                       <Checkbox
                         checked={isSelected}
@@ -638,7 +636,7 @@ function ConflictManifestPreview({
   )
   if (!manifest) {
     return (
-      <div className="border-border/20 bg-background-secondary/60 text-text-tertiary rounded-md border p-3 text-xs">
+      <div className="border-fill-tertiary/30 bg-background text-text-tertiary rounded-lg border p-3 text-xs">
         <p className="text-text text-sm font-semibold">{t(photoSyncConflictsKeys.preview.databaseTitle)}</p>
         <p className="mt-1">{t(photoSyncConflictsKeys.preview.databaseEmpty)}</p>
       </div>
@@ -655,7 +653,7 @@ function ConflictManifestPreview({
     : t('common.unknown')
 
   return (
-    <div className="border-border/20 bg-background-secondary/60 text-text-tertiary rounded-md border p-3 text-xs">
+    <div className="border-fill-tertiary/30 bg-background text-text-tertiary rounded-lg border p-3 text-xs">
       <div className="flex items-center gap-3">
         {manifest.thumbnailUrl ? (
           <img src={manifest.thumbnailUrl} alt={manifest.id} className="h-16 w-20 rounded-md object-cover" />
@@ -702,7 +700,7 @@ function ConflictStoragePreview({
 }) {
   const { t } = useTranslation()
   return (
-    <div className="border-border/20 bg-background-secondary/60 text-text-tertiary rounded-md border p-3 text-xs">
+    <div className="border-fill-tertiary/30 bg-background text-text-tertiary rounded-lg border p-3 text-xs">
       <div className="flex items-center justify-between">
         <p className="text-text text-sm font-semibold">{t(photoSyncConflictsKeys.preview.storageTitle)}</p>
         {onOpenStorage ? (

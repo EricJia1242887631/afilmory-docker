@@ -250,7 +250,7 @@ export function ManagedStorageSettings() {
             <div
               key={provider.id}
               className={[
-                'border-fill/60 bg-fill/5 flex flex-wrap items-center gap-3 rounded-lg border p-4',
+                'border-fill-tertiary/30 bg-background flex flex-wrap items-center gap-3 rounded-lg border p-4',
                 managedId === provider.id ? 'border-accent' : '',
               ].join(' ')}
             >

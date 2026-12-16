@@ -13,7 +13,8 @@ interface TenantDetailModalProps {
 }
 
 export const TenantDetailModal: ModalComponent<TenantDetailModalProps> = ({ tenant }) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = i18n.resolvedLanguage || i18n.language || 'en'
 
   const photoCount = tenant.usageTotals?.find((u) => u.eventType === 'photo.asset.created')?.totalQuantity ?? 0
 
@@ -55,11 +56,11 @@ export const TenantDetailModal: ModalComponent<TenantDetailModalProps> = ({ tena
               </div>
               <div className="py-3 flex justify-between text-sm">
                 <dt className="text-muted-foreground">{t('superadmin.tenants.table.created')}</dt>
-                <dd className="font-medium">{new Date(tenant.createdAt).toLocaleDateString()}</dd>
+                <dd className="font-medium">{new Date(tenant.createdAt).toLocaleDateString(locale)}</dd>
               </div>
               <div className="py-3 flex justify-between text-sm">
                 <dt className="text-muted-foreground">{t('superadmin.tenants.table.ban')}</dt>
-                <dd className="font-medium">{tenant.banned ? 'Yes' : 'No'}</dd>
+                <dd className="font-medium">{tenant.banned ? t('common.yes') : t('common.no')}</dd>
               </div>
             </dl>
           </div>
@@ -76,7 +77,8 @@ export const TenantDetailModal: ModalComponent<TenantDetailModalProps> = ({ tena
 TenantDetailModal.contentClassName = 'flex w-[min(896px,calc(100vw-1rem))] max-w-4xl max-h-[calc(100dvh-1rem)] h-[80dvh] flex-col overflow-hidden'
 
 function TenantPhotosTab({ tenantId }: { tenantId: string }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = i18n.resolvedLanguage || i18n.language || 'en'
   const { data, isLoading, isError } = useSuperAdminTenantPhotosQuery(tenantId)
 
   if (isLoading) {
@@ -94,9 +96,9 @@ function TenantPhotosTab({ tenantId }: { tenantId: string }) {
   }
 
   return (
-    <div className="border rounded-md overflow-hidden">
-      <table className="min-w-full divide-y divide-border/40 text-sm">
-        <thead className="bg-muted/50">
+    <div className="border-fill-tertiary/30 overflow-hidden rounded-lg border">
+      <table className="min-w-full divide-y divide-fill-tertiary/30 text-sm">
+        <thead className="bg-background-tertiary">
           <tr>
             <th className="px-4 py-3 text-left font-medium text-muted-foreground w-16">
               {t('superadmin.tenants.modal.photos.table.preview')}
@@ -112,11 +114,11 @@ function TenantPhotosTab({ tenantId }: { tenantId: string }) {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border/20">
+        <tbody className="divide-y divide-fill-tertiary/20">
           {photos.map((photo) => (
             <tr key={photo.id}>
               <td className="px-4 py-2">
-                <div className="w-10 h-10 bg-muted rounded overflow-hidden">
+                <div className="bg-background-tertiary h-10 w-10 overflow-hidden rounded-md border border-fill-tertiary/30">
                   {/* We might not have a public URL if it's not synced or private, but let's try */}
                   {photo.publicUrl && (
                     <img src={photo.publicUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
@@ -127,7 +129,7 @@ function TenantPhotosTab({ tenantId }: { tenantId: string }) {
                 {photo.storageKey.split('/').pop()}
               </td>
               <td className="px-4 py-2 text-muted-foreground">{formatBytes(photo.size ?? 0)}</td>
-              <td className="px-4 py-2 text-muted-foreground">{new Date(photo.createdAt).toLocaleDateString()}</td>
+              <td className="px-4 py-2 text-muted-foreground">{new Date(photo.createdAt).toLocaleDateString(locale)}</td>
             </tr>
           ))}
         </tbody>

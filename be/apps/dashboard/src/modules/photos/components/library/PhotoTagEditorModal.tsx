@@ -147,12 +147,12 @@ export const PhotoTagEditorModal: ModalComponent<PhotoTagEditorModalProps> = ({ 
       </DialogHeader>
 
       {nextPathPreview ? (
-        <div className="space-y-2 rounded-md border border-border/60 bg-background/60 p-3 text-xs text-text-tertiary">
+        <div className="border-fill-tertiary/30 bg-background rounded-lg border p-3 text-xs text-text-tertiary">
           <div className="flex items-center justify-between text-[11px] font-medium text-text">
             <span>{isMultiEdit ? t(photoTagsKeys.pathSample) : t(photoTagsKeys.pathPreview)}</span>
             <span className="text-text-secondary">{t(photoTagsKeys.pathHint)}</span>
           </div>
-          <p className="text-text rounded bg-background-secondary/60 px-2 py-1 font-mono text-xs">{nextPathPreview}</p>
+          <p className="text-text bg-background-tertiary rounded-md border border-fill-tertiary/30 px-2 py-1 font-mono text-xs">{nextPathPreview}</p>
         </div>
       ) : null}
 

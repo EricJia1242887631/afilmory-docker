@@ -73,7 +73,7 @@ export const ReviewStep: FC<ReviewStepProps> = ({
         <h2 className="text-text text-lg font-semibold">{t('auth.registration.steps.review.title_confirm')}</h2>
         <p className="text-text-secondary text-sm">{t('auth.registration.steps.review.description_confirm')}</p>
       </section>
-      <dl className="bg-fill/40 grid gap-x-6 gap-y-4 rounded-2xl border border-white/5 p-6 md:grid-cols-2">
+      <dl className="border-fill-tertiary/30 bg-background grid gap-x-6 gap-y-4 rounded-xl border p-6 md:grid-cols-2">
         <div>
           <dt className="text-text-tertiary text-xs tracking-wide uppercase">
             {t('auth.registration.steps.review.label_workspace_name')}
@@ -104,12 +104,12 @@ export const ReviewStep: FC<ReviewStepProps> = ({
         <h3 className="text-text text-base font-semibold">
           {t('auth.registration.steps.review.section_site_details')}
         </h3>
-        {siteSchemaLoading && <div className="bg-fill/40 h-32 animate-pulse rounded-2xl border border-white/5" />}
+        {siteSchemaLoading && <div className="bg-fill/30 h-32 animate-pulse rounded-xl border border-fill-tertiary/30" />}
         {!siteSchemaLoading && siteSchemaError && (
-          <div className="border-red/60 bg-red/10 text-red rounded-2xl border px-4 py-3 text-sm">{siteSchemaError}</div>
+          <div className="border-red/60 bg-red/10 text-red rounded-lg border px-4 py-3 text-sm">{siteSchemaError}</div>
         )}
         {!siteSchemaLoading && !siteSchemaError && siteSchema && (
-          <dl className="bg-fill/40 grid gap-x-6 gap-y-4 rounded-2xl border border-white/5 p-6 md:grid-cols-2">
+          <dl className="border-fill-tertiary/30 bg-background grid gap-x-6 gap-y-4 rounded-xl border p-6 md:grid-cols-2">
             {siteSummary.map(({ field, value }) => {
               const spanClass = field.component?.type === 'textarea' ? 'md:col-span-2' : ''
               const isMono = field.key === 'site.accentColor'

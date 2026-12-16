@@ -262,7 +262,7 @@ function StoragePlanEditor() {
 
         <div className="space-y-4">
           {[1, 2].map(key => (
-            <div key={key} className="border-fill/60 bg-fill/5 rounded-xl border p-4">
+            <div key={key} className="border-fill-tertiary/30 bg-background rounded-lg border p-4">
               <div className="flex-1 space-y-3">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1">
@@ -323,7 +323,7 @@ function StoragePlanEditor() {
           <p className="text-text-secondary text-sm">{t('superadmin.plans.storage.empty')}</p>
         ) : null}
         {rows.map((row, idx) => (
-          <div key={row.id} className="border-fill/60 bg-fill/5 rounded-xl border p-4">
+          <div key={row.id} className="border-fill-tertiary/30 bg-background rounded-lg border p-4">
             <div className="flex items-start gap-3">
               <div className="flex-1 space-y-3">
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -332,7 +332,7 @@ function StoragePlanEditor() {
                     <Input
                       value={row.id}
                       onInput={e => handleRowChange(row.id, { id: (e.target as HTMLInputElement).value })}
-                      placeholder="managed-5gb"
+                      placeholder={t('superadmin.plans.storage.fields.placeholder.id')}
                     />
                   </div>
                   <div className="space-y-1">
@@ -367,7 +367,7 @@ function StoragePlanEditor() {
                       type="text"
                       value={row.capacityGb}
                       onInput={e => handleRowChange(row.id, { capacityGb: (e.target as HTMLInputElement).value })}
-                      placeholder="5.00"
+                      placeholder={t('superadmin.plans.storage.fields.placeholder.capacity')}
                     />
                   </div>
                   <div className="space-y-1">
@@ -379,7 +379,7 @@ function StoragePlanEditor() {
                       type="text"
                       value={row.monthlyPrice}
                       onInput={e => handleRowChange(row.id, { monthlyPrice: (e.target as HTMLInputElement).value })}
-                      placeholder="0.99"
+                      placeholder={t('superadmin.plans.storage.fields.placeholder.price')}
                     />
                   </div>
                   <div className="space-y-1">
@@ -389,7 +389,7 @@ function StoragePlanEditor() {
                     <Input
                       value={row.currency}
                       onInput={e => handleRowChange(row.id, { currency: (e.target as HTMLInputElement).value })}
-                      placeholder="USD"
+                      placeholder={t('superadmin.plans.storage.fields.placeholder.currency')}
                     />
                   </div>
                   <div className="space-y-1">
@@ -399,7 +399,7 @@ function StoragePlanEditor() {
                     <Input
                       value={row.creemProductId}
                       onInput={e => handleRowChange(row.id, { creemProductId: (e.target as HTMLInputElement).value })}
-                      placeholder="prod_xxx"
+                      placeholder={t('superadmin.plans.storage.fields.placeholder.creem')}
                     />
                   </div>
                   <div className="space-y-1">
@@ -410,7 +410,7 @@ function StoragePlanEditor() {
                       value={row.appStoreProductId}
                       onInput={e =>
                         handleRowChange(row.id, { appStoreProductId: (e.target as HTMLInputElement).value })}
-                      placeholder="app.afilmory.subscription.storage5"
+                      placeholder={t('superadmin.plans.storage.fields.placeholder.app-store')}
                     />
                   </div>
                 </div>

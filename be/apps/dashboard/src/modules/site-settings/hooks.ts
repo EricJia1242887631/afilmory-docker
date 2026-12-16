@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { applySiteSettingEntries, patchSiteConfig } from '~/atoms/site-config'
 import { getRequestErrorMessage } from '~/lib/errors'
 
 import {
@@ -34,7 +35,9 @@ export function useUpdateSiteSettingsMutation() {
     mutationFn: async (entries: readonly SiteSettingEntryInput[]) => {
       await updateSiteSettings(entries)
     },
-    onSuccess: () => {
+    onSuccess: (_data, entries) => {
+      // 保存后立即同步头部品牌 / 浏览器标题 / favicon，无需刷新页面
+      applySiteSettingEntries(entries)
       void queryClient.invalidateQueries({
         queryKey: SITE_SETTING_UI_SCHEMA_QUERY_KEY,
       })
@@ -56,7 +59,13 @@ export function useUpdateSiteAuthorProfileMutation() {
     mutationFn: async (payload: UpdateSiteAuthorPayload) => {
       return await updateSiteAuthorProfile(payload)
     },
-    onSuccess: () => {
+    onSuccess: (profile) => {
+      patchSiteConfig({
+        author: {
+          name: profile.name ?? '',
+          avatar: profile.avatar ?? undefined,
+        },
+      })
       void queryClient.invalidateQueries({ queryKey: SITE_AUTHOR_PROFILE_QUERY_KEY })
     },
   })

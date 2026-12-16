@@ -74,6 +74,8 @@ interface Feed {
     }
   }
 }
+const DEFAULT_SITE_LOGO_URL = 'https://cdn.jsdelivr.net/gh/Innei/static@master/avatar.png'
+
 interface Author {
   name: string
   url: string
@@ -97,6 +99,7 @@ const defaultConfig: SiteConfig = {
   description: 'A modern photo gallery website.',
   url: 'https://afilmory.art',
   accentColor: '#86c9ae',
+  logo: DEFAULT_SITE_LOGO_URL,
   viewer: {
     regions: {
       accentSource: 'system',
@@ -106,7 +109,7 @@ const defaultConfig: SiteConfig = {
   author: {
     name: 'Afilmory',
     url: 'https://afilmory.art/',
-    avatar: 'https://cdn.jsdelivr.net/gh/Afilmory/Afilmory@main/logo.jpg',
+    avatar: DEFAULT_SITE_LOGO_URL,
   },
   telemetry: {
     vibeloft: true,

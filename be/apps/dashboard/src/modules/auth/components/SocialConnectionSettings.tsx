@@ -146,7 +146,7 @@ export function SocialConnectionSettings() {
             return (
               <div
                 key={provider.id}
-                className="flex bg-background-secondary rounded-md flex-col gap-3 sm:gap-4 p-3 sm:p-4 transition-colors md:flex-row md:items-center md:justify-between"
+                className="border-fill-tertiary/30 bg-background flex flex-col gap-3 rounded-lg border p-3 transition-colors sm:gap-4 sm:p-4 md:flex-row md:items-center md:justify-between"
               >
                 <div className="flex flex-1 items-center gap-3 sm:gap-4">
                   <div className="bg-fill-secondary/60 text-text flex size-10 sm:size-12 items-center justify-center rounded-full shrink-0">
@@ -228,5 +228,5 @@ function formatTimestamp(value: string, locale: string | undefined): string {
 }
 
 function SkeletonBlock({ className }: { className?: string }) {
-  return <div className={cx('bg-fill/40 animate-pulse rounded-2xl', className)} />
+  return <div className={cx('bg-fill/30 animate-pulse rounded-xl', className)} />
 }

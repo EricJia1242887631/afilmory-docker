@@ -2,6 +2,7 @@ import { Prompt } from '@afilmory/ui'
 import { toast } from 'sonner'
 import type { StoreApi } from 'zustand'
 
+import { getI18n } from '~/i18n'
 import { getRequestErrorMessage } from '~/lib/errors'
 
 import type { PhotoAssetListItem } from '../../../types'
@@ -70,7 +71,9 @@ export class PhotoLibraryActionImpl {
     const assets = this.#get().assets ?? []
     const selectedAssets = assets.filter(asset => ids.includes(asset.id))
     const targetLabel
-      = selectedAssets.length === 1 ? this.#getAssetLabel(selectedAssets[0]) : `选中的 ${ids.length} 个资源`
+      = selectedAssets.length === 1
+          ? this.#getAssetLabel(selectedAssets[0])
+          : getI18n().t('photos.library.delete.selected', { count: ids.length })
 
     return this.#presentDeletePrompt(targetLabel, promptOptions => this.#performDelete(ids, promptOptions))
   }
@@ -82,7 +85,9 @@ export class PhotoLibraryActionImpl {
   openAsset = async (asset: PhotoAssetListItem): Promise<void> => {
     const photoId = asset.manifest?.data?.id ?? asset.photoId
     if (!photoId) {
-      toast.error('打开失败', { description: '无法解析图片 ID' })
+      toast.error(getI18n().t('photos.library.toast.open-failed'), {
+        description: getI18n().t('photos.library.toast.open-failed-description'),
+      })
       return
     }
 
@@ -104,12 +109,13 @@ export class PhotoLibraryActionImpl {
     let deleteFromStorage = false
 
     return new Promise((resolve) => {
+      const t = getI18n().t.bind(getI18n())
       Prompt.prompt({
-        title: '确认删除该资源？',
-        description: `删除后将无法恢复，是否继续删除「${label}」？如需同时删除远程存储文件，可勾选下方选项。`,
+        title: t('photos.library.delete.title'),
+        description: t('photos.library.delete.description', { name: label }),
         variant: 'danger',
-        onConfirmText: '删除',
-        onCancelText: '取消',
+        onConfirmText: t('photos.library.delete.confirm'),
+        onCancelText: t('photos.library.delete.cancel'),
         content: (
           <DeleteFromStorageOption
             onChange={(checked) => {
@@ -130,15 +136,15 @@ export class PhotoLibraryActionImpl {
     this.#set({ isDeleting: true })
     try {
       await this.#deps.requestDeleteAssets(ids, options)
-      toast.success(`已删除 ${ids.length} 个资源`)
+      toast.success(getI18n().t('photos.library.toast.deleted', { count: ids.length }))
       this.#set(state => ({
         selectedIds: state.selectedIds.filter(id => !ids.includes(id)),
       }))
       this.#deps.refetchAssets()
     }
     catch (error) {
-      const message = getRequestErrorMessage(error, '删除失败，请稍后重试。')
-      toast.error('删除失败', { description: message })
+      const message = getRequestErrorMessage(error, getI18n().t('photos.library.toast.delete-failed-description'))
+      toast.error(getI18n().t('photos.library.toast.delete-failed'), { description: message })
     }
     finally {
       this.#set({ isDeleting: false })
@@ -152,12 +158,12 @@ export class PhotoLibraryActionImpl {
     this.#set({ isUploading: true })
     try {
       await this.#deps.requestUploadAssets(files, options)
-      toast.success(`成功上传 ${files.length} 张图片`)
+      toast.success(getI18n().t('photos.library.toast.uploaded', { count: files.length }))
       this.#deps.refetchAssets()
     }
     catch (error) {
-      const message = getRequestErrorMessage(error, '上传失败，请稍后重试。')
-      toast.error('上传失败', { description: message })
+      const message = getRequestErrorMessage(error, getI18n().t('photos.library.toast.upload-failed-description'))
+      toast.error(getI18n().t('photos.library.toast.upload-failed'), { description: message })
       throw error
     }
     finally {

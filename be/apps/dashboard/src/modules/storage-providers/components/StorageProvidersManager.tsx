@@ -254,7 +254,7 @@ export function StorageProvidersManager() {
     return (
       <>
         {headerActionPortal}
-        <div className="bg-background-tertiary text-red flex items-center justify-center gap-3 rounded p-8 text-sm">
+        <div className="border-fill-tertiary/40 bg-background-tertiary text-red flex items-center justify-center gap-3 rounded-xl border p-8 text-sm">
           <span>
             {t(storageProvidersI18nKeys.errors.load)}
             ：
@@ -315,7 +315,7 @@ export function StorageProvidersManager() {
             transition={Spring.presets.smooth}
             className="col-span-full"
           >
-            <LinearBorderPanel className="bg-background-tertiary border-fill-tertiary flex flex-col items-center justify-center gap-3 p-8 text-center">
+            <LinearBorderPanel className="flex flex-col items-center justify-center gap-3 p-8 text-center">
               <div className="space-y-1">
                 <p className="text-text-secondary text-sm">{t(storageProvidersI18nKeys.empty.title)}</p>
                 <p className="text-text-tertiary text-xs">{t(storageProvidersI18nKeys.empty.description)}</p>
@@ -342,7 +342,7 @@ export function StorageProvidersManager() {
         transition={Spring.presets.smooth}
         className="mb-6"
       >
-        <LinearBorderPanel className="bg-background-secondary/40 p-4 sm:p-6">
+        <LinearBorderPanel className="p-4 sm:p-6">
           <div className="flex items-start gap-3 sm:gap-4">
             <div className="shrink-0">
               <div className="bg-accent/10 inline-flex h-8 w-8 items-center justify-center rounded-lg sm:h-10 sm:w-10">

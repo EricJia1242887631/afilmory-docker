@@ -14,13 +14,6 @@ const SETTINGS_TABS = [
     end: true,
   },
   {
-    id: 'user',
-    labelKey: 'settings.nav.user',
-    path: '/settings/user',
-    end: true,
-  },
-
-  {
     id: 'members',
     labelKey: 'settings.nav.members',
     path: '/settings/members',

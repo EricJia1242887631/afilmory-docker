@@ -156,7 +156,7 @@ export function CustomDomainCard() {
         </div>
 
         {pendingDomain ? (
-          <LinearBorderPanel className="border-yellow/40 bg-yellow/10 p-3">
+          <LinearBorderPanel className="border-yellow/40 bg-yellow/10 rounded-lg p-3">
             <p className="text-xs text-text">{t('settings.domain.banner.pending', { domain: pendingDomain.domain })}</p>
           </LinearBorderPanel>
         ) : null}

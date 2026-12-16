@@ -13,8 +13,8 @@ export const TenantMissingStandalone = () => {
   return (
     <div className="relative flex min-h-dvh flex-1 flex-col bg-background text-text">
       <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
-        <LinearBorderContainer>
-          <div className="relative w-full max-w-[640px] overflow-hidden border border-white/5">
+        <LinearBorderContainer className="border-fill-tertiary/40 overflow-hidden rounded-xl border">
+          <div className="relative w-full max-w-[640px] overflow-hidden">
             <div className="pointer-events-none absolute inset-0 opacity-60">
               <div className="absolute -inset-32 bg-linear-to-br from-accent/20 via-transparent to-transparent blur-3xl" />
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.08),transparent_55%)]" />
@@ -33,7 +33,7 @@ export const TenantMissingStandalone = () => {
                 </p>
 
                 {hostname && (
-                  <div className="bg-material-medium/40 border-fill-tertiary mb-6 rounded-2xl border px-5 py-4 text-sm">
+                  <div className="border-fill-tertiary/40 bg-background-tertiary mb-6 rounded-xl border px-5 py-4 text-sm">
                     <p className="text-text-secondary">
                       {t('welcome.tenant-missing.request')}
                       <span className="text-text font-medium">{hostname}</span>

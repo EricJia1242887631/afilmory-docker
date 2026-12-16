@@ -50,7 +50,7 @@ export function CommentsManagement() {
           onClearAll={handleClearAll}
         />
 
-        <LinearBorderPanel className="bg-background-tertiary">
+        <LinearBorderPanel>
           <div className="p-6">
             <h2 className="mb-4 text-base font-semibold text-text">{t('comments.page.allComments')}</h2>
             <AllCommentsList filters={filters} />

@@ -114,7 +114,7 @@ export const ProviderCard: FC<ProviderCardProps> = ({ provider, isActive, onEdit
   return (
     <div
       className={clsxm(
-        'group relative flex size-full flex-col gap-3 overflow-hidden bg-background-tertiary p-5 text-left transition-all duration-200',
+        'group border-fill-tertiary/40 bg-background-tertiary relative flex size-full flex-col gap-3 overflow-hidden rounded-xl border p-5 text-left transition-all duration-200',
         'hover:shadow-lg',
       )}
     >

@@ -7,7 +7,7 @@ import {
 } from '@afilmory/ui'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
-import { LogIn, LogOut, Mail, User } from 'lucide-react'
+import { ChevronDown, LogIn, LogOut, Mail, User } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -46,7 +46,7 @@ export const PageHeaderRight = () => {
   return (
     <div className="flex items-center gap-1 lg:gap-1.5">
       {/* Action Buttons */}
-      <div className="bg-material-medium/40 flex items-center gap-1 rounded-lg">
+      <div className="bg-material-medium/40 flex h-8 items-center gap-1 rounded-lg">
         <ActionIconButton
           icon="i-mingcute-search-line"
           title={t('action.search.unified.title')}
@@ -88,7 +88,7 @@ export const PageHeaderRight = () => {
 
       {/* Auth Section - Only show when useCloud is true */}
       {injectConfig.useCloud && (
-        <div className={`bg-material-medium/40 flex items-center gap-1 ${sessionUser ? 'rounded-full' : 'rounded-lg'}`}>
+        <div className="bg-material-medium/40 flex h-8 items-center rounded-lg">
           {sessionUser ? <UserMenuButton user={sessionUser} /> : <LoginButton />}
         </div>
       )}
@@ -284,11 +284,12 @@ const LoginButton = () => {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="relative flex size-7 items-center justify-center rounded text-white/60 transition-colors duration-200 hover:bg-white/10 hover:text-white lg:size-8"
+          className="flex h-8 items-center justify-center gap-1.5 rounded-lg px-2 text-white/70 transition-colors duration-200 hover:bg-white/10 hover:text-white"
           title={t('action.login')}
           aria-label={t('action.login')}
         >
           <LogIn className="size-3.5 lg:size-4" aria-hidden="true" />
+          <ChevronDown className="size-3.5 opacity-70" aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[200px]">
@@ -389,11 +390,12 @@ const UserMenuButton = ({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="relative flex size-7 items-center justify-center rounded text-white/60 transition-colors duration-200 hover:bg-white/10 hover:text-white lg:size-8"
+          className="flex h-8 items-center justify-center gap-1.5 rounded-lg px-2 text-white/70 transition-colors duration-200 hover:bg-white/10 hover:text-white"
           title={user.name || user.id}
           aria-label={`User menu: ${user.name || user.id}`}
         >
-          <UserAvatar image={user.image} name={user.name || user.id} fallback="?" size={28} className="lg:size-8" />
+          <UserAvatar image={user.image} name={user.name || user.id} fallback="?" size={24} />
+          <ChevronDown className="size-3.5 opacity-70" aria-hidden="true" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[200px]">

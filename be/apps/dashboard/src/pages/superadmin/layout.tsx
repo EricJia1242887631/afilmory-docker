@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, NavLink, Outlet } from 'react-router'
 
 import { useAuthUserValue, useIsSuperAdmin } from '~/atoms/auth'
-import { SuperAdminUserMenu } from '~/components/common/SuperAdminUserMenu'
+import { LanguageSwitcher } from '~/components/common/LanguageSwitcher'
+import { SiteBrand } from '~/components/common/SiteBrand'
+import { UserMenu } from '~/components/common/UserMenu'
 
 export function Component() {
   const { t } = useTranslation()
@@ -33,9 +35,10 @@ export function Component() {
       <header className="bg-background relative shrink-0 border-b border-fill-tertiary/50 pt-[env(safe-area-inset-top)]">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 sm:h-14 sm:flex-nowrap sm:px-6 sm:py-0">
           {/* Logo/Brand */}
-          <div className="text-text mr-1 min-w-0 truncate text-sm font-semibold tracking-tight sm:mr-8 sm:text-base">
-            {t('superadmin.brand')}
-          </div>
+          <SiteBrand
+            suffix={t('superadmin.brand-suffix')}
+            className="mr-1 max-w-[calc(100vw-8.5rem)] sm:mr-8 sm:max-w-none"
+          />
 
           {/* Navigation Tabs */}
           <nav className="order-3 flex w-full min-w-0 items-center gap-0.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] sm:order-none sm:w-auto sm:flex-1 sm:gap-1">
@@ -58,8 +61,9 @@ export function Component() {
 
           {/* Right side - User Menu */}
           {user && (
-            <div className="border-fill-tertiary/50 ml-auto flex shrink-0 items-center gap-3 border-l pl-2 sm:ml-auto sm:pl-4">
-              <SuperAdminUserMenu user={user} />
+            <div className="border-fill-tertiary/50 ml-auto flex shrink-0 items-center gap-1 border-l pl-2 sm:gap-3 sm:pl-4">
+              <LanguageSwitcher />
+              <UserMenu user={user} />
             </div>
           )}
         </div>

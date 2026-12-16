@@ -249,7 +249,7 @@ export function SiteUserProfileForm() {
   return (
     <>
       {headerActionPortal}
-      <LinearBorderPanel className="bg-background-secondary">
+      <LinearBorderPanel>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between p-6">
           <div>
             <p className="text-text-tertiary text-xs font-semibold uppercase tracking-wider">
@@ -259,7 +259,7 @@ export function SiteUserProfileForm() {
             <p className="text-text-tertiary mt-1 text-sm">{t(siteUserKeys.header.description)}</p>
           </div>
           <div className="flex items-center gap-4">
-            <div className="relative size-16 sm:size-20 overflow-hidden rounded-full border border-white/5 shadow-inner">
+            <div className="relative size-16 sm:size-20 overflow-hidden rounded-full border border-fill-tertiary/30 shadow-inner">
               {avatarPreview ? (
                 <img
                   src={avatarPreview}

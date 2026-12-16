@@ -9,7 +9,8 @@ import { useSuperAdminAuditLogsQuery } from '../hooks'
 import type { SuperAdminAuditLog as AuditLogEntry } from '../types'
 
 export function SuperAdminAuditLog() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = i18n.resolvedLanguage || i18n.language || 'en'
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<AuditLogEntry | null>(null)
   const query = useSuperAdminAuditLogsQuery(page)
@@ -17,9 +18,9 @@ export function SuperAdminAuditLog() {
   const totalPages = Math.max(1, Math.ceil((query.data?.total ?? 0) / 50))
 
   return (
-    <LinearBorderPanel className="bg-background-secondary overflow-x-auto p-6">
+    <LinearBorderPanel className="overflow-x-auto p-6">
       {query.isError ? <p className="mb-4 text-sm text-red">{t('superadmin.audit.error')}</p> : null}
-      <table className="min-w-full divide-y divide-border/40 text-sm">
+      <table className="min-w-full divide-y divide-fill-tertiary/30 text-sm">
         <thead>
           <tr className="text-text-tertiary text-left text-xs uppercase">
             <th className="px-3 py-2">{t('superadmin.audit.time')}</th>
@@ -31,10 +32,10 @@ export function SuperAdminAuditLog() {
             <th className="px-3 py-2">{t('superadmin.audit.details')}</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-border/20">
+        <tbody className="divide-y divide-fill-tertiary/20">
           {logs.map(log => (
             <tr key={log.id}>
-              <td className="px-3 py-3">{new Date(log.occurredAt).toLocaleString()}</td>
+              <td className="px-3 py-3">{new Date(log.occurredAt).toLocaleString(locale)}</td>
               <td className="px-3 py-3 font-mono text-xs">{log.actorUserId ?? 'system'}</td>
               <td className="px-3 py-3 font-medium">{log.action}</td>
               <td className="px-3 py-3">
@@ -67,7 +68,7 @@ export function SuperAdminAuditLog() {
         </tbody>
       </table>
       {selected ? <AuditDetail log={selected} /> : null}
-      <div className="mt-4 flex items-center justify-end gap-2 border-t border-border/40 pt-4">
+      <div className="border-fill-tertiary/30 mt-4 flex items-center justify-end gap-2 border-t pt-4">
         <Button variant="ghost" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>
           <ChevronLeftIcon />
         </Button>
@@ -88,7 +89,7 @@ export function SuperAdminAuditLog() {
 function AuditDetail({ log }: { log: AuditLogEntry }) {
   const { t } = useTranslation()
   return (
-    <div className="mt-4 space-y-3 border border-border/40 bg-background p-4">
+    <div className="border-fill-tertiary/30 bg-background mt-4 space-y-3 rounded-lg border p-4">
       <div className="grid gap-3 text-xs sm:grid-cols-3">
         <AuditField label={t('superadmin.audit.request-id')} value={log.requestId ?? '—'} />
         <AuditField label={t('superadmin.audit.error-code')} value={log.errorCode ?? '—'} />
@@ -115,7 +116,7 @@ function AuditSnapshot({ label, value }: { label: string, value: Record<string, 
   return (
     <div>
       <div className="text-text-tertiary mb-1 text-xs font-medium">{label}</div>
-      <pre className="max-h-72 overflow-auto border border-border/30 bg-background-secondary p-3 text-xs">
+      <pre className="border-fill-tertiary/30 bg-background-tertiary max-h-72 overflow-auto rounded-lg border p-3 text-xs">
         {value ? JSON.stringify(value, null, 2) : '—'}
       </pre>
     </div>

@@ -6,69 +6,23 @@ type LinearBorderContainerProps = {
   className?: string
 
   /**
-   * Color tint for the border gradient.
-   * @default 'var(--color-text-secondary)' - Uses the default text secondary color
-   * @example 'var(--color-accent)' - Uses the accent color
-   * @example 'var(--color-red)' - Uses the red system color
+   * 保留兼容旧调用方；统一样式后不再使用渐变描边。
+   * @deprecated 统一使用站点 box 样式（参考 /platform/settings/members）
    */
   tint?: string
 }
 
 /**
- * A container with linear gradient borders on all sides.
- * Creates a sophisticated border effect using CSS gradients.
- *
- * @example
- * ```tsx
- * <LinearBorderContainer className="bg-background-tertiary">
- *   <div className="p-12">
- *     <h1>Content with linear gradient borders</h1>
- *   </div>
- * </LinearBorderContainer>
- * ```
- *
- * @example With custom tint
- * ```tsx
- * <LinearBorderContainer tint="var(--color-accent)">
- *   <div>Accent-colored borders</div>
- * </LinearBorderContainer>
- * ```
+ * 全站通用卡片容器：统一为成员页规范的背景色、边框与圆角。
+ * 调用方可用 className 覆盖尺寸/布局，但建议不要再叠加背景色与圆角。
  */
-export const LinearBorderContainer: FC<LinearBorderContainerProps> = ({
-  children,
-  className,
-  tint = 'var(--color-text-secondary)',
-}) => {
-  // Generate inline styles for gradients with dynamic tint color
-  const horizontalGradient = {
-    background: `linear-gradient(to right, transparent, ${tint}, transparent)`,
-  }
-  const verticalGradient = {
-    background: `linear-gradient(to bottom, transparent -15%, ${tint} 50%, transparent 115%)`,
-  }
-
-  return (
-    <div className="flex flex-col">
-      <div className={clsxm('flex flex-row', className)}>
-        {/* Top border */}
-        <div className="absolute right-0 left-0 z-1 h-[0.5px]" style={horizontalGradient} />
-
-        {/* Left border */}
-        <div className="absolute top-0 bottom-0 z-1 w-[0.5px]" style={verticalGradient} />
-
-        {/* Main content area */}
-        {children}
-
-        {/* Right border */}
-        <div className="flex shrink-0 flex-col">
-          <div className="absolute top-0 bottom-0 z-1 w-[0.5px]" style={verticalGradient} />
-        </div>
-      </div>
-
-      {/* Bottom border */}
-      <div className="w-[2px] shrink-0">
-        <div className="absolute right-0 left-0 z-1 h-[0.5px]" style={horizontalGradient} />
-      </div>
-    </div>
-  )
-}
+export const LinearBorderContainer: FC<LinearBorderContainerProps> = ({ children, className }) => (
+  <div
+    className={clsxm(
+      'border-fill-tertiary/40 bg-background-tertiary relative overflow-hidden rounded-xl border',
+      className,
+    )}
+  >
+    {children}
+  </div>
+)

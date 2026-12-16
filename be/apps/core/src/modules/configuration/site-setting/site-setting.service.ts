@@ -11,7 +11,7 @@ import { getUiSchemaTranslator } from '../../ui/ui-schema/ui-schema.i18n'
 import type { UiNode } from '../../ui/ui-schema/ui-schema.type'
 import type { SettingEntryInput } from '../setting/setting.service'
 import { SettingService } from '../setting/setting.service'
-import { normalizeSiteLogoUrl } from './site-logo-url'
+import { DEFAULT_SITE_LOGO_URL, normalizeSiteLogoUrl } from './site-logo-url'
 import type { SiteSettingEntryInput, SiteSettingKey, SiteSettingUiSchemaResponse } from './site-setting.type'
 import { ONBOARDING_SITE_SETTING_KEYS, SITE_SETTING_KEYS } from './site-setting.type'
 import { createSiteSettingUiSchema, SITE_SETTING_UI_SCHEMA_KEYS } from './site-setting.ui-schema'
@@ -22,8 +22,10 @@ const DEFAULT_SITE_CONFIG: SiteConfig = {
   description: 'A modern photo gallery website.',
   url: '',
   accentColor: '#86c9ae',
+  logo: DEFAULT_SITE_LOGO_URL,
   author: {
     name: '',
+    avatar: DEFAULT_SITE_LOGO_URL,
   },
 }
 
@@ -117,6 +119,7 @@ export class SiteSettingService {
 
     // 脏数据（如把开关值 "false" 存进来）不应污染前台，统一在这里收敛成「未配置」
     const logo = normalizeSiteLogoUrl(values['site.logoUrl'])
+    const hasCustomLogo = Boolean(logo)
     if (logo) {
       config.logo = logo
     }
@@ -132,6 +135,12 @@ export class SiteSettingService {
     }
     else if (!config.author.name) {
       config.author.name = config.name
+    }
+
+    // 未配置自定义图标时：优先沿用作者头像（默认即作者给定的头像），
+    // 保证首次安装 / setup 完成后前后台品牌图标都有内容而不是回落成空占位。
+    if (!hasCustomLogo) {
+      config.logo = config.author.avatar || DEFAULT_SITE_LOGO_URL
     }
 
     const social = buildSocialConfig(values)
@@ -228,9 +237,7 @@ export class SiteSettingService {
     }
 
     const avatar = normalizeStringToUndefined(user.image)
-    if (avatar) {
-      author.avatar = avatar
-    }
+    author.avatar = avatar || DEFAULT_SITE_LOGO_URL
 
     return author
   }

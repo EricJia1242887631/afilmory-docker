@@ -41,8 +41,8 @@ export function ErrorElement() {
   return (
     <div className="bg-background text-text relative flex min-h-dvh flex-1 flex-col">
       <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
-        <LinearBorderContainer>
-          <div className="relative w-full max-w-[640px] overflow-hidden border border-white/5">
+        <LinearBorderContainer className="border-fill-tertiary/40 overflow-hidden rounded-xl border">
+          <div className="relative w-full max-w-[640px] overflow-hidden">
             {/* Glassmorphic background effects */}
             <div className="pointer-events-none absolute inset-0 opacity-60">
               <div className="absolute -inset-32 bg-linear-to-br from-red-500/20 via-transparent to-transparent blur-3xl" />
@@ -51,11 +51,11 @@ export function ErrorElement() {
 
             <div className="relative p-10 sm:p-12">
               <div>
-                <p className="mb-3 text-xs font-semibold tracking-[0.55em] text-red-400 uppercase">Error</p>
+                <p className="mb-3 text-xs font-semibold tracking-[0.55em] text-red-400 uppercase">{t('error.boundary.eyebrow')}</p>
                 <h1 className="mb-4 text-3xl font-bold tracking-tight sm:text-4xl">{t('error.boundary.title')}</h1>
                 <p className="text-text-secondary mb-6 text-base leading-relaxed">{t('error.boundary.description')}</p>
 
-                <div className="bg-material-medium/40 border-fill-tertiary mb-6 rounded-2xl border px-5 py-4 text-sm">
+                <div className="border-fill-tertiary/40 bg-background-tertiary mb-6 rounded-xl border px-5 py-4 text-sm">
                   <p className="text-text-secondary font-mono break-words">{message}</p>
                   {import.meta.env.DEV && stack && (
                     <div className="mt-4 overflow-auto">

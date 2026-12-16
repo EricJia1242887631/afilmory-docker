@@ -239,7 +239,7 @@ export function SiteLogoField({ value, fallbackSrc, onChange }: SiteLogoFieldPro
             {isFallbackState ? (
               <>
                 {' '}
-                <Link to="/settings/user" className="text-accent hover:underline">
+                <Link to="/settings/account" className="text-accent hover:underline">
                   {t('site.logo.status.fallback-link')}
                 </Link>
               </>

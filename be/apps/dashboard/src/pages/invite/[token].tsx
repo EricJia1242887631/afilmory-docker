@@ -17,7 +17,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-dvh flex-1 flex-col">
       <div className="bg-background flex flex-1 items-center justify-center px-4 py-8">
-        <LinearBorderContainer className="w-full max-w-[600px]">
+        <LinearBorderContainer className="border-fill-tertiary/40 w-full max-w-[600px] overflow-hidden rounded-xl border">
           <div className="bg-background-tertiary relative w-full">
             <div className="p-6 sm:p-10">{children}</div>
           </div>
@@ -211,7 +211,7 @@ export function Component() {
         </p>
       </div>
 
-      <div className="border-fill-tertiary/40 bg-fill/4 mb-6 rounded-lg border px-4 py-3">
+      <div className="border-fill-tertiary/40 bg-background-tertiary mb-6 rounded-xl border px-4 py-3">
         <p className="text-text-tertiary text-[11px]">{t('invite.email-label')}</p>
         <p className="text-text mt-0.5 truncate text-sm font-medium">{detail.email}</p>
         <p className="text-text-tertiary mt-1 text-[11px]">{t('invite.email-locked')}</p>
@@ -291,7 +291,7 @@ export function Component() {
         </form>
       ) : (
         <div className="space-y-4">
-          <div className="border-fill-tertiary/40 bg-fill/4 rounded-lg border px-4 py-3">
+          <div className="border-fill-tertiary/40 bg-background-tertiary rounded-xl border px-4 py-3">
             <p className="text-text-secondary text-sm">{t('invite.existing-account.title')}</p>
             <p className="text-text-tertiary mt-1 text-xs">{t('invite.existing-account.description')}</p>
           </div>

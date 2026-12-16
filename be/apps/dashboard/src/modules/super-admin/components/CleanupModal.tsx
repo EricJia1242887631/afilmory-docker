@@ -21,7 +21,8 @@ const DEFAULT_CRITERIA: CleanupCriteria = {
 type Tab = CleanupSubjectType | 'pending'
 
 export const CleanupModal: ModalComponent = ({ dismiss }) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = i18n.resolvedLanguage || i18n.language || 'en'
   const [tab, setTab] = useState<Tab>('tenant')
   const [criteria, setCriteria] = useState(DEFAULT_CRITERIA)
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
@@ -89,7 +90,7 @@ export const CleanupModal: ModalComponent = ({ dismiss }) => {
         <CleanupPendingList enabled />
       ) : (
         <>
-          <div className="border-border/40 flex flex-wrap items-end gap-4 border p-3">
+          <div className="border-fill-tertiary/30 bg-background rounded-lg border p-3">
             <NumberField
               label={t('superadmin.cleanup.inactive-months')}
               value={criteria.inactiveMonths}
@@ -131,9 +132,9 @@ export const CleanupModal: ModalComponent = ({ dismiss }) => {
           {query.isError ? <p className="text-red text-sm">{t('superadmin.cleanup.error')}</p> : null}
 
           {data ? (
-            <div className="border-border/40 min-h-0 flex-1 overflow-auto border">
-              <table className="divide-border/40 min-w-full divide-y text-sm">
-                <thead className="bg-background-secondary sticky top-0">
+            <div className="border-fill-tertiary/30 min-h-0 flex-1 overflow-auto rounded-lg border">
+              <table className="divide-fill-tertiary/30 min-w-full divide-y text-sm">
+                <thead className="bg-background-tertiary sticky top-0">
                   <tr>
                     <th className="w-10 px-3 py-2">
                       <Checkbox
@@ -151,7 +152,7 @@ export const CleanupModal: ModalComponent = ({ dismiss }) => {
                     <th className="px-3 py-2 text-left">{t('superadmin.cleanup.last-active')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-border/20 divide-y">
+                <tbody className="divide-fill-tertiary/20 divide-y">
                   {candidates.map(candidate => (
                     <tr key={candidate.id}>
                       <td className="px-3 py-3">
@@ -195,7 +196,7 @@ export const CleanupModal: ModalComponent = ({ dismiss }) => {
                             : ''}
                         </div>
                       </td>
-                      <td className="px-3 py-3">{new Date(candidate.lastActivityAt).toLocaleDateString()}</td>
+                      <td className="px-3 py-3">{new Date(candidate.lastActivityAt).toLocaleDateString(locale)}</td>
                     </tr>
                   ))}
                   {candidates.length === 0 ? (
@@ -214,7 +215,7 @@ export const CleanupModal: ModalComponent = ({ dismiss }) => {
             <span className="text-text-tertiary text-xs">
               {t('superadmin.cleanup.cutoff')}
               {': '}
-              {data ? new Date(data.cutoff).toLocaleDateString() : '—'}
+              {data ? new Date(data.cutoff).toLocaleDateString(locale) : '—'}
             </span>
             <div className="flex flex-wrap gap-2">
               <Button variant="secondary" onClick={dismiss}>

@@ -1,5 +1,6 @@
 import { Button } from '@afilmory/ui'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 
 import { LinearBorderPanel } from '~/components/common/LinearBorderPanel'
@@ -10,6 +11,7 @@ import { UploadFileList } from '../UploadFileList'
 import { formatBytes, readRecentTags } from '../utils'
 
 export function ReviewStep() {
+  const { t } = useTranslation()
   const { filesCount, totalSize, hasMovFile, unmatchedMovFiles, availableTags, selectedTags } = usePhotoUploadStore(
     useShallow(state => ({
       filesCount: state.files.length,
@@ -50,23 +52,19 @@ export function ReviewStep() {
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
       <div className="shrink-0 space-y-2">
-        <h2 className="text-text text-lg font-semibold">确认上传这些文件？</h2>
+        <h2 className="text-text text-lg font-semibold">{t('photos.upload.review.title')}</h2>
         <p className="text-text-tertiary text-sm">
-          共选择
-          {' '}
-          {filesCount}
-          {' '}
-          项，预计占用
-          {' '}
-          {formatBytes(totalSize)}
-          。
+          {t('photos.upload.review.summary', {
+            files: filesCount,
+            size: formatBytes(totalSize, t('photos.library.unknown-size')),
+          })}
         </p>
       </div>
 
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
         {hasUnmatched ? (
-          <LinearBorderPanel className="border border-rose-400/40 bg-rose-500/5 px-3 py-2 text-xs text-rose-300">
-            <p>以下 MOV 文件缺少同名的图像文件，请补齐后再尝试上传：</p>
+          <LinearBorderPanel className="rounded-lg border-rose-400/40 bg-rose-500/5 px-3 py-2 text-xs text-rose-300">
+            <p>{t('photos.upload.review.mov-unmatched')}</p>
             <ul className="mt-1 space-y-1">
               {unmatchedMovFiles.map(file => (
                 <li key={`${file.name}-${file.lastModified}`}>{file.name}</li>
@@ -74,14 +72,14 @@ export function ReviewStep() {
             </ul>
           </LinearBorderPanel>
         ) : hasMovFile ? (
-          <p className="text-text-tertiary text-xs">已检测到 MOV 文件，将与同名图片一起作为 Live Photo 处理。</p>
+          <p className="text-text-tertiary text-xs">{t('photos.upload.review.mov-live-photo')}</p>
         ) : null}
 
         <AutoSelect
           options={tagOptions}
           value={selectedTags}
           onChange={setSelectedTags}
-          placeholder="标签：输入后按 Enter 添加，或从建议中选择"
+          placeholder={t('photos.upload.review.tags-placeholder')}
         />
 
         <UploadFileList entries={uploadEntries} overallProgress={progress} onRemoveEntry={removeEntry} />
@@ -95,10 +93,10 @@ export function ReviewStep() {
           onClick={closeModal}
           className="text-text-secondary hover:text-text"
         >
-          取消
+          {t('photos.upload.review.cancel')}
         </Button>
         <Button type="button" variant="primary" size="sm" onClick={() => void beginUpload()} disabled={hasUnmatched}>
-          开始上传
+          {t('photos.upload.review.start')}
         </Button>
       </div>
     </div>

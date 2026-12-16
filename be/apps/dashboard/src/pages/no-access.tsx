@@ -59,14 +59,14 @@ export const Component: FC = () => {
   return (
     <div className="relative flex min-h-dvh flex-1 flex-col">
       <div className="bg-background flex flex-1 items-center justify-center px-4 py-8">
-        <LinearBorderContainer className="w-full max-w-[600px]">
+        <LinearBorderContainer className="border-fill-tertiary/40 w-full max-w-[600px] overflow-hidden rounded-xl border">
           <div className="bg-background-tertiary relative w-full">
             <div className="p-6 sm:p-12">
               <m.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={Spring.presets.smooth}>
                 <h1 className="text-text mb-4 text-2xl font-bold break-words sm:text-3xl">{title}</h1>
                 <p className="text-text-secondary mb-6 text-base leading-relaxed">{description}</p>
                 {hint && (
-                  <div className="bg-material-medium border-fill-tertiary mb-6 rounded-lg border px-4 py-3">
+                  <div className="border-fill-tertiary/40 bg-background-tertiary mb-6 rounded-xl border px-4 py-3">
                     <p className="text-text-secondary text-sm">
                       {t('no-access.request-path')} <span className="text-text font-medium">{hint}</span>
                     </p>

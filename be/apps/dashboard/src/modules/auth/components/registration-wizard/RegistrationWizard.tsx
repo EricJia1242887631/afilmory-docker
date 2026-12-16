@@ -519,7 +519,7 @@ export const RegistrationWizard: FC = () => {
 
   return (
     <div className="bg-background flex min-h-dvh flex-col items-center justify-center px-4 py-6 sm:py-10">
-      <LinearBorderContainer className="bg-background-tertiary h-[85dvh] w-full max-w-5xl">
+      <LinearBorderContainer className="border-fill-tertiary/40 bg-background-tertiary h-[85dvh] w-full max-w-5xl overflow-hidden rounded-xl border">
         <div className="grid h-full w-full min-w-0 lg:grid-cols-[280px_1fr]">
           <div className="relative hidden h-full lg:block">
             <div className="via-text/20 absolute top-0 right-0 bottom-0 w-[0.5px] bg-linear-to-b from-transparent to-transparent" />

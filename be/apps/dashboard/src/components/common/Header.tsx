@@ -9,6 +9,7 @@ import { AUTH_SESSION_QUERY_KEY } from '~/modules/auth/api/session'
 import { useTenantPlanQuery } from '~/modules/billing'
 
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { SiteBrand } from './SiteBrand'
 import { UserMenu } from './UserMenu'
 import { WorkspaceSwitcher } from './WorkspaceSwitcher'
 
@@ -40,9 +41,7 @@ export function Header() {
     <header className="bg-background relative shrink-0 border-b border-fill-tertiary/50 pt-[env(safe-area-inset-top)]">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 sm:h-14 sm:flex-nowrap sm:px-6 sm:py-0">
         {/* Logo/Brand */}
-        <a href="/" className="text-text mr-1 shrink-0 text-sm font-semibold tracking-tight sm:mr-8 sm:text-base">
-          Afilmory
-        </a>
+        <SiteBrand className="mr-1 max-w-[calc(100vw-8.5rem)] sm:mr-8 sm:max-w-none" />
 
         {/* Navigation Tabs */}
         <nav className="order-3 flex w-full min-w-0 items-center gap-0.5 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] sm:order-none sm:w-auto sm:flex-1 sm:gap-1">
@@ -115,7 +114,7 @@ function PlanBadge({
     <button
       type="button"
       onClick={onClick}
-      className="bg-fill/30 text-text-secondary hover:bg-fill/50 flex items-center gap-1.5 rounded border border-fill-tertiary/30 px-2.5 py-1 text-xs font-medium transition sm:text-[13px]"
+      className="bg-background-tertiary text-text-secondary hover:bg-fill/30 border-fill-tertiary/30 flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition sm:text-[13px]"
     >
       <span className="text-text-tertiary text-[11px] sm:text-xs font-medium uppercase tracking-wide">
         {t(labelKey)}

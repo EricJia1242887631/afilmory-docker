@@ -3,8 +3,9 @@ import { Spring } from '@afilmory/utils'
 import { Aperture, Film, ImageOff, X } from 'lucide-react'
 import { m } from 'motion/react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
-import { FILE_STATUS_CLASS, FILE_STATUS_LABEL } from './constants'
+import { FILE_STATUS_CLASS, FILE_STATUS_LABEL_KEY } from './constants'
 import type { FileProgressEntry } from './types'
 import { formatBytes } from './utils'
 
@@ -61,10 +62,11 @@ function UploadEntryThumbnail({ entry }: { entry: FileProgressEntry }) {
 }
 
 export function UploadFileList({ entries, overallProgress, onRemoveEntry }: UploadFileListProps) {
+  const { t } = useTranslation()
   return (
     <div>
       <div className="flex items-center justify-between text-xs text-text-tertiary">
-        <span>上传进度</span>
+        <span>{t('photos.upload.progress.label')}</span>
         <span>
           {Math.round(overallProgress * 100)}
           %
@@ -76,7 +78,7 @@ export function UploadFileList({ entries, overallProgress, onRemoveEntry }: Uplo
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(overallProgress * 100)}
-        aria-label="上传进度"
+        aria-label={t('photos.upload.progress.label')}
       >
         <m.div
           className="bg-accent h-full rounded-full"
@@ -100,14 +102,14 @@ export function UploadFileList({ entries, overallProgress, onRemoveEntry }: Uplo
                 <span className="truncate block" title={entry.name}>
                   {entry.name}
                 </span>
-                <p className="text-text-tertiary text-[11px]">{formatBytes(entry.size)}</p>
+                <p className="text-text-tertiary text-[11px]">{formatBytes(entry.size, t('photos.library.unknown-size'))}</p>
                 <div
                   className="bg-fill/20 mt-1.5 h-1.5 rounded-full"
                   role="progressbar"
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={Math.round(entry.progress * 100)}
-                  aria-label={`${entry.name} 上传进度`}
+                  aria-label={t('photos.upload.progress.entry', { name: entry.name })}
                 >
                   <div
                     className={
@@ -125,7 +127,7 @@ export function UploadFileList({ entries, overallProgress, onRemoveEntry }: Uplo
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <span className={`${FILE_STATUS_CLASS[entry.status]} text-[11px] font-medium`}>
-                  {FILE_STATUS_LABEL[entry.status]}
+                  {t(FILE_STATUS_LABEL_KEY[entry.status])}
                 </span>
                 {onRemoveEntry ? (
                   <Button
@@ -133,7 +135,7 @@ export function UploadFileList({ entries, overallProgress, onRemoveEntry }: Uplo
                     size="xs"
                     variant="ghost"
                     className="text-text-tertiary hover:text-rose-300"
-                    aria-label="删除文件"
+                    aria-label={t('photos.upload.remove-file')}
                     disabled={!(entry.status === 'pending' || entry.status === 'error')}
                     onClick={() => (entry.status === 'pending' || entry.status === 'error') && onRemoveEntry(entry)}
                   >

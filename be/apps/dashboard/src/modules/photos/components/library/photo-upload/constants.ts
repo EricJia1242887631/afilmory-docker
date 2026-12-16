@@ -1,11 +1,11 @@
 import type { PhotoSyncProgressStage, PhotoSyncResultSummary } from '../../../types'
-import type { WorkflowPhase } from './types'
+import type { FileUploadStatus, WorkflowPhase } from './types'
 
-export const WORKFLOW_STEP_LABEL: Record<Exclude<WorkflowPhase, 'error'>, string> = {
-  review: '校验文件',
-  uploading: '上传中',
-  processing: '服务器处理',
-  completed: '完成',
+export const WORKFLOW_STEP_LABEL_KEY: Record<Exclude<WorkflowPhase, 'error'>, I18nKeys> = {
+  review: 'photos.upload.steps.review',
+  uploading: 'photos.upload.steps.uploading',
+  processing: 'photos.upload.steps.processing',
+  completed: 'photos.upload.steps.completed',
 }
 
 export const DISPLAY_STEPS: Array<Exclude<WorkflowPhase, 'error'>> = ['review', 'uploading', 'processing', 'completed']
@@ -13,25 +13,25 @@ export const DISPLAY_STEPS: Array<Exclude<WorkflowPhase, 'error'>> = ['review', 
 export const STAGE_CONFIG: Record<
   PhotoSyncProgressStage,
   {
-    label: string
-    description: string
+    labelKey: I18nKeys
+    descriptionKey: I18nKeys
   }
 > = {
   'missing-in-db': {
-    label: '导入新照片',
-    description: '将新文件写入数据库记录',
+    labelKey: 'photos.upload.stage.missing-in-db.label',
+    descriptionKey: 'photos.upload.stage.missing-in-db.description',
   },
   'orphan-in-db': {
-    label: '校验孤立记录',
-    description: '确认缺失文件的旧记录状态',
+    labelKey: 'photos.upload.stage.orphan-in-db.label',
+    descriptionKey: 'photos.upload.stage.orphan-in-db.description',
   },
   'metadata-conflicts': {
-    label: '比对元数据',
-    description: '检查文件与数据库间的元数据差异',
+    labelKey: 'photos.upload.stage.metadata-conflicts.label',
+    descriptionKey: 'photos.upload.stage.metadata-conflicts.description',
   },
   'status-reconciliation': {
-    label: '状态对齐',
-    description: '写入最新缩略图与状态',
+    labelKey: 'photos.upload.stage.status-reconciliation.label',
+    descriptionKey: 'photos.upload.stage.status-reconciliation.description',
   },
 }
 
@@ -42,27 +42,27 @@ export const STAGE_ORDER: PhotoSyncProgressStage[] = [
   'status-reconciliation',
 ]
 
-export const SUMMARY_FIELDS: Array<{ key: keyof PhotoSyncResultSummary; label: string }> = [
-  { key: 'inserted', label: '新增' },
-  { key: 'updated', label: '更新' },
-  { key: 'conflicts', label: '冲突' },
-  { key: 'errors', label: '错误' },
+export const SUMMARY_FIELDS: Array<{ key: keyof PhotoSyncResultSummary; labelKey: I18nKeys }> = [
+  { key: 'inserted', labelKey: 'photos.upload.summary.inserted' },
+  { key: 'updated', labelKey: 'photos.upload.summary.updated' },
+  { key: 'conflicts', labelKey: 'photos.upload.summary.conflicts' },
+  { key: 'errors', labelKey: 'photos.upload.summary.errors' },
 ]
 
-export const FILE_STATUS_LABEL = {
-  pending: '待上传',
-  uploading: '上传中',
-  uploaded: '已上传',
-  processing: '处理中',
-  done: '完成',
-  error: '失败',
-} as const
+export const FILE_STATUS_LABEL_KEY: Record<FileUploadStatus, I18nKeys> = {
+  pending: 'photos.upload.status.pending',
+  uploading: 'photos.upload.status.uploading',
+  uploaded: 'photos.upload.status.uploaded',
+  processing: 'photos.upload.status.processing',
+  done: 'photos.upload.status.done',
+  error: 'photos.upload.status.error',
+}
 
-export const FILE_STATUS_CLASS = {
+export const FILE_STATUS_CLASS: Record<FileUploadStatus, string> = {
   pending: 'text-text-tertiary',
   uploading: 'text-accent',
   uploaded: 'text-sky-300',
   processing: 'text-amber-300',
   done: 'text-emerald-300',
   error: 'text-rose-300',
-} as const
+}

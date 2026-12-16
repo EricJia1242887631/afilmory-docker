@@ -156,7 +156,7 @@ function PhotoGridItem({
   return (
     <div
       className={clsxm(
-        'relative group overflow-hidden bg-background-secondary/40 transition-all duration-200',
+        'relative group overflow-hidden bg-background-tertiary transition-all duration-200',
         isSelected && 'ring-2 ring-accent/80',
       )}
     >
@@ -184,7 +184,7 @@ function PhotoGridItem({
           {manifest?.thumbHash ? (
             <Thumbhash thumbHash={manifest.thumbHash} className="absolute inset-0" />
           ) : (
-            <div className="bg-background-secondary/80 text-text-tertiary flex h-48 w-full items-center justify-center">
+            <div className="bg-background-tertiary text-text-tertiary flex h-48 w-full items-center justify-center">
               {t(photoLibraryGridKeys.card.noPreview)}
             </div>
           )}
@@ -326,7 +326,7 @@ export function PhotoLibraryGrid() {
   }
   else if (!sortedAssets || sortedAssets.length === 0) {
     content = (
-      <LinearBorderPanel className="bg-background-tertiary relative overflow-hidden p-4 sm:p-8 text-center">
+      <LinearBorderPanel className="relative overflow-hidden p-4 sm:p-8 text-center">
         <p className="text-text text-sm sm:text-base font-semibold">{t('photos.library.empty.title')}</p>
         <p className="text-text-tertiary mt-2 text-xs sm:text-sm">{t('photos.library.empty.description')}</p>
       </LinearBorderPanel>
@@ -368,7 +368,7 @@ export function PhotoLibraryGrid() {
               type="button"
               variant="ghost"
               size="sm"
-              className="hover:bg-background-secondary/70 flex items-center gap-1.5 rounded-full border px-3 h-8 text-text"
+              className="hover:bg-fill/30 flex items-center gap-1.5 rounded-full border px-3 h-8 text-text"
             >
               <currentSortBy.Icon className="size-4" />
               <span className="font-medium">{t(currentSortBy.labelKey)}</span>
@@ -395,7 +395,7 @@ export function PhotoLibraryGrid() {
               type="button"
               variant="ghost"
               size="sm"
-              className="hover:bg-background-secondary/70 flex items-center gap-1.5 rounded-full border px-3 h-8 text-text"
+              className="hover:bg-fill/30 flex items-center gap-1.5 rounded-full border px-3 h-8 text-text"
             >
               <currentSortOrder.Icon className="size-4" />
               <span className="font-medium">{t(currentSortOrder.labelKey)}</span>

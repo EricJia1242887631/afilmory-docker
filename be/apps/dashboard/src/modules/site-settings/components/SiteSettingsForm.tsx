@@ -5,6 +5,7 @@ import { startTransition, useCallback, useEffect, useId, useMemo, useState } fro
 import { useTranslation } from 'react-i18next'
 
 import { LinearBorderPanel } from '~/components/common/LinearBorderPanel'
+import { DEFAULT_SITE_LOGO_URL } from '~/lib/site-branding'
 import { MainPageLayout, useMainPageLayout } from '~/components/layouts/MainPageLayout'
 
 import { SchemaFormRenderer } from '../../schema-form/SchemaFormRenderer'
@@ -284,7 +285,7 @@ export function SiteSettingsForm() {
               return (
                 <SiteLogoField
                   value={typeof currentValue === 'string' ? currentValue : ''}
-                  fallbackSrc={authorProfile?.avatar ?? null}
+                  fallbackSrc={authorProfile?.avatar || DEFAULT_SITE_LOGO_URL}
                   onChange={next => onSlotChange(field.key, next)}
                 />
               )

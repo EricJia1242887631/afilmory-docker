@@ -9,7 +9,7 @@ export const NotFound = () => {
     <div className="bg-background text-text relative flex min-h-dvh flex-1 flex-col">
       <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
         <LinearBorderContainer>
-          <div className="relative w-full max-w-[640px] overflow-hidden border border-white/5">
+          <div className="relative w-full max-w-[640px] overflow-hidden">
             {/* Glassmorphic background effects */}
             <div className="pointer-events-none absolute inset-0 opacity-60">
               <div className="from-accent/20 absolute -inset-32 bg-linear-to-br via-transparent to-transparent blur-3xl" />

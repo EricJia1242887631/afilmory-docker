@@ -76,7 +76,7 @@ function UsageBadge({ label, tone, value, unit, formatter }: UsageBadgeProps) {
       ? 'bg-emerald-500/10 text-emerald-200 border-emerald-500/30'
       : tone === 'warning'
         ? 'bg-rose-500/10 text-rose-200 border-rose-500/30'
-        : 'bg-fill/30 text-text-secondary border-border/40'
+        : 'bg-background text-text-secondary border-fill-tertiary/30'
 
   return (
     <span

@@ -5,18 +5,14 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { LinearBorderPanel } from '~/components/common/LinearBorderPanel'
+import { useLocaleDateFormat } from '~/lib/use-locale-date-format'
 
 import { useSuperAdminUsersQuery } from '../hooks'
 import type { SuperAdminUserStats, UserCommercialStatus } from '../types'
 
-const DATE_FORMATTER = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short' })
-
-function formatDate(value: string | null) {
-  return value ? DATE_FORMATTER.format(new Date(value)) : '—'
-}
-
 export function SuperAdminUserManager() {
   const { t } = useTranslation()
+  const formatDate = useLocaleDateFormat()
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
@@ -47,12 +43,12 @@ export function SuperAdminUserManager() {
   return (
     <div className="space-y-4">
       {query.isError ? (
-        <LinearBorderPanel className="border-red/30 bg-red/5 p-4 text-sm text-red">
+        <LinearBorderPanel className="border-red/30 bg-red/5 rounded-lg p-4 text-sm text-red">
           {t('superadmin.users.error')}
         </LinearBorderPanel>
       ) : null}
       <UserStats stats={query.data?.stats} />
-      <LinearBorderPanel className="bg-background-secondary p-4 sm:p-6">
+      <LinearBorderPanel className="p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
             <div className="relative w-full sm:w-64">
@@ -99,7 +95,7 @@ export function SuperAdminUserManager() {
         </div>
 
         <div className="mt-5 overflow-x-auto">
-          <table className="min-w-full divide-y divide-border/40 text-sm">
+          <table className="min-w-full divide-y divide-fill-tertiary/30 text-sm">
             <thead>
               <tr className="text-text-tertiary text-left text-xs uppercase tracking-wide">
                 <th className="px-3 py-2">{t('superadmin.users.table.user')}</th>
@@ -111,7 +107,7 @@ export function SuperAdminUserManager() {
                 <th className="px-3 py-2">{t('superadmin.users.table.created')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/20">
+            <tbody className="divide-y divide-fill-tertiary/20">
               {users.map(user => (
                 <tr key={user.id}>
                   <td className="px-3 py-3">
@@ -147,7 +143,7 @@ export function SuperAdminUserManager() {
           </table>
         </div>
 
-        <div className="mt-4 flex items-center justify-between border-t border-border/40 pt-4">
+        <div className="border-fill-tertiary/30 mt-4 flex items-center justify-between border-t pt-4">
           <span className="text-text-tertiary text-xs">{t('superadmin.users.total', { total })}</span>
           <div className="flex items-center gap-2">
             <Button variant="ghost" disabled={page <= 1} onClick={() => setPage(current => current - 1)}>
@@ -201,9 +197,9 @@ function UserStats({ stats }: { stats?: SuperAdminUserStats }) {
     ['banned', stats?.bannedUsers ?? 0],
   ] as const
   return (
-    <div className="grid gap-px overflow-hidden border border-border/40 bg-border/40 sm:grid-cols-3 xl:grid-cols-6">
+    <div className="border-fill-tertiary/40 bg-background-tertiary grid gap-px overflow-hidden rounded-xl border sm:grid-cols-3 xl:grid-cols-6">
       {items.map(([key, value]) => (
-        <div key={key} className="bg-background-secondary px-4 py-3">
+        <div key={key} className="bg-background px-4 py-3">
           <div className="text-text-tertiary text-xs">{t(`superadmin.users.stats.${key}`)}</div>
           <div className="text-text mt-1 text-2xl font-semibold">{value}</div>
         </div>

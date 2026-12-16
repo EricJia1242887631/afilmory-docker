@@ -22,6 +22,43 @@ v{上游版本}-{发布日期}[.{当日序号}]
 
 ---
 
+## v0.1.0-2026.12.16.14
+
+**品牌与界面统一**：默认 Logo 统一为作者指定头像，站点图标保存后同时作用于前台、后台与超管；
+页面标题与语言、登录点击框、设置页与全系统卡片（box）样式统一；后台与超管文案补齐本地化，无缺键。
+**无数据结构变更，可直接升级。**
+
+### 默认 Logo 与全系统 Favicon
+
+- 前台左上角默认图标使用 `<img class="size-7 rounded-lg object-contain lg:size-8" alt="相册" src="https://cdn.jsdelivr.net/gh/Innei/static@master/avatar.png">`；
+  加载失败按「自定义 Logo → 作者头像 → 默认头像」逐级回退，全部失败显示占位
+- 后端默认配置、前台 `site.config.ts`、后台品牌组件与设置页图标字段统一默认值；首次安装向导（setup）完成即为默认头像，无需再保存
+- 站点图标保存后同时更新前台、`/platform` 后台与 `/platform/superadmin/settings` 的 favicon、apple-touch-icon、manifest 与 PWA meta，无需刷新即时生效
+- 修复后台静态资源路径被误改写为 `/platform/site-assets/...` 导致图标 404；`tenant-missing/restricted/suspended` 独立入口同步品牌图标与标题
+
+### 标题与语言统一
+
+- 后台、超管与前台统一为「当前界面语言的路由标题 · 站点标题」，`<html lang>` 跟随界面语言
+- 后台/超管日期格式不再写死 `zh-CN`，按当前语言输出
+- 修复 Lucide 1.x 移除品牌图标（github/twitter/progress）导致控制台报错
+
+### 登录点击框与设置页合并
+
+- 前台登录/用户菜单触发框与后台、超管 `UserMenu` 统一为 `h-8 rounded-lg px-2`，登录与已登录状态形态一致并统一下拉箭头
+- `/platform/settings/user` 与 `/platform/settings/account` 合并为「账号与资料」：公开资料、修改密码、第三方账号绑定在同一页面；旧地址自动重定向
+
+### 全系统 Box 样式统一
+
+- 以 `/platform/settings/members` 为基准：外层卡片 `border-fill-tertiary/40 bg-background-tertiary rounded-xl border`，
+  内部子卡片 / 提示 / 表格容器 `border-fill-tertiary/30 bg-background rounded-lg border`
+- 覆盖后台概览、图库、评论、分析、站点设置、域名、成员、数据管理、同步面板、存储服务商、弹窗、错误页，
+  以及超管设置、套餐、租户、用户、审计等页面
+
+### i18n 缺键清理
+
+- 语言包扩充至 1488 个键，中英文键集合完全一致并排序；静态扫描后台 768 处引用零缺键，实测 18 个路由中英文无原始 key 泄漏
+- 上传流程、图库操作与删除确认、错误边界、租户状态页、超管面板文案全部本地化
+
 ## v0.1.0-2026.12.15.13
 
 **小屏 UI 适配 + 站点配置实时生效**：针对 iPhone SE3（375×667）修复左右溢出、底部滑不到底、

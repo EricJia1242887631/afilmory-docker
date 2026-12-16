@@ -96,7 +96,7 @@ export function PhotoUsagePanel({ overview, isLoading, isFetching, onRefresh }: 
 
   return (
     <div className="space-y-6">
-      <LinearBorderPanel className="bg-background-secondary/60 p-5">
+      <LinearBorderPanel className="p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-base font-semibold text-text">{t(photoUsageI18nKeys.summary.title)}</h3>
@@ -130,8 +130,8 @@ export function PhotoUsagePanel({ overview, isLoading, isFetching, onRefresh }: 
         </div>
       </LinearBorderPanel>
 
-      <LinearBorderPanel className="bg-background-secondary/60">
-        <div className="flex flex-col gap-2 border-b border-border/30 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <LinearBorderPanel>
+        <div className="flex flex-col gap-2 border-b border-fill-tertiary/30 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-base font-semibold text-text">{t(photoUsageI18nKeys.events.title)}</h3>
             <p className="text-sm text-text-secondary">{t(photoUsageI18nKeys.events.description)}</p>
@@ -182,7 +182,7 @@ function SummaryCard({ label, description, value, tone, numberFormatter }: Summa
   const toneClass = tone === 'accent' ? 'text-emerald-400' : tone === 'warning' ? 'text-rose-400' : 'text-text'
 
   return (
-    <LinearBorderPanel className="bg-background-tertiary/80 p-4">
+    <LinearBorderPanel className="p-4">
       <p className="text-xs font-semibold uppercase tracking-wide text-text-tertiary">{label}</p>
       <p className={`mt-2 text-2xl font-semibold ${toneClass}`}>{numberFormatter.format(value)}</p>
       <p className="mt-1 text-xs text-text-secondary">{description}</p>
@@ -192,7 +192,7 @@ function SummaryCard({ label, description, value, tone, numberFormatter }: Summa
 
 function SummarySkeleton() {
   return (
-    <div className="rounded-xl bg-background-tertiary/60 p-4">
+    <div className="border-fill-tertiary/40 bg-background-tertiary rounded-xl border p-4">
       <div className="h-3 w-1/3 animate-pulse rounded-full bg-border/60" />
       <div className="mt-4 h-8 w-2/5 animate-pulse rounded bg-border/60" />
       <div className="mt-3 h-3 w-3/5 animate-pulse rounded-full bg-border/40" />
@@ -264,7 +264,7 @@ function MetadataBadges({ metadata }: { metadata: Record<string, unknown> | null
       {visibleEntries.map(([key, value]) => (
         <span
           key={key}
-          className="rounded-full border border-border/50 bg-background/60 px-2 py-0.5 text-xs text-text-secondary"
+          className="border-fill-tertiary/30 bg-background rounded-full border px-2 py-0.5 text-xs text-text-secondary"
         >
           {key}
           :

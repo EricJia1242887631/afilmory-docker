@@ -216,7 +216,7 @@ function ActivitySkeleton() {
 
 function StatSkeleton() {
   return (
-    <LinearBorderPanel className="bg-background-tertiary/60 relative overflow-hidden p-4 sm:p-5">
+    <LinearBorderPanel className="p-4 sm:p-5">
       <div className="space-y-2.5">
         <div className="bg-fill/20 h-3 w-24 rounded-full animate-pulse" />
         <div className="bg-fill/30 h-7 sm:h-8 w-28 sm:w-32 rounded-md animate-pulse" />
@@ -395,7 +395,7 @@ export function DashboardOverview() {
             : statCards.map((card, index) => (
                 <LinearBorderPanel
                   key={card.key}
-                  className="bg-background-tertiary/60 relative overflow-hidden p-4 sm:p-5"
+                  className="p-4 sm:p-5"
                 >
                   <m.div
                     initial={{ opacity: 0, y: 8 }}
@@ -413,7 +413,7 @@ export function DashboardOverview() {
               ))}
         </div>
 
-        <LinearBorderPanel className="bg-background-tertiary/60 relative overflow-hidden px-4 sm:px-5 py-4 sm:py-5">
+        <LinearBorderPanel className="px-4 sm:px-5 py-4 sm:py-5">
           <div className="space-y-1 sm:space-y-1.5">
             <h2 className="text-text text-sm sm:text-base font-semibold">{t(overviewI18nKeys.sectionActivityTitle)}</h2>
             <p className="text-text-tertiary text-xs sm:text-sm leading-relaxed">

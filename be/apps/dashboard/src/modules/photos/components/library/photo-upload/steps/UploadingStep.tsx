@@ -1,10 +1,12 @@
 import { Button } from '@afilmory/ui'
+import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 
 import { usePhotoUploadStore } from '../store'
 import { UploadFileList } from '../UploadFileList'
 
 export function UploadingStep() {
+  const { t } = useTranslation()
   const { uploadEntries, progress } = usePhotoUploadStore(
     useShallow((state) => ({
       uploadEntries: state.uploadEntries,
@@ -16,8 +18,8 @@ export function UploadingStep() {
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
       <div className="shrink-0 space-y-2">
-        <h2 className="text-text text-lg font-semibold">正在上传文件</h2>
-        <p className="text-text-tertiary text-sm">正在处理选中的文件，请保持页面打开，以免中断进度。</p>
+        <h2 className="text-text text-lg font-semibold">{t('photos.upload.uploading.title')}</h2>
+        <p className="text-text-tertiary text-sm">{t('photos.upload.uploading.description')}</p>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto pr-1">
@@ -32,10 +34,10 @@ export function UploadingStep() {
           onClick={abortCurrent}
           className="text-rose-300 hover:text-rose-200"
         >
-          停止上传
+          {t('photos.upload.uploading.stop')}
         </Button>
         <Button type="button" variant="primary" size="sm" disabled isLoading>
-          上传中...
+          {t('photos.upload.uploading.submitting')}
         </Button>
       </div>
     </div>

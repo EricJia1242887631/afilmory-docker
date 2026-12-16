@@ -14,17 +14,6 @@ import type {
   PhotoSyncSnapshot,
 } from '../../types'
 
-export function BorderOverlay() {
-  return (
-    <>
-      <div className="via-text/20 absolute top-0 right-0 left-0 h-[0.5px] bg-linear-to-r from-transparent to-transparent" />
-      <div className="via-text/20 absolute top-0 right-0 bottom-0 w-[0.5px] bg-linear-to-b from-transparent to-transparent" />
-      <div className="via-text/20 absolute right-0 bottom-0 left-0 h-[0.5px] bg-linear-to-r from-transparent to-transparent" />
-      <div className="via-text/20 absolute top-0 bottom-0 left-0 w-[0.5px] bg-linear-to-b from-transparent to-transparent" />
-    </>
-  )
-}
-
 type SummaryCardProps = {
   label: string
   value: number
@@ -42,8 +31,7 @@ function SummaryCard({ label, value, tone }: SummaryCardProps) {
           : 'text-text'
 
   return (
-    <div className="relative overflow-hidden p-5 bg-background-tertiary">
-      <BorderOverlay />
+    <div className="border-fill-tertiary/40 bg-background-tertiary relative overflow-hidden rounded-xl border p-5">
       <p className="text-text-tertiary text-xs tracking-wide uppercase">{label}</p>
       <p className={`mt-2 text-2xl font-semibold ${toneClass}`}>{value}</p>
     </div>
@@ -391,7 +379,6 @@ export function PhotoSyncResultPanel({
 
     return (
       <div className="relative overflow-hidden p-4">
-        <BorderOverlay />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${badgeClass}`}>
@@ -462,8 +449,7 @@ export function PhotoSyncResultPanel({
   if (!result) {
     if (lastSyncRun && lastSyncRunMeta) {
       return (
-        <div className="relative overflow-hidden p-6 bg-background-secondary">
-          <BorderOverlay />
+        <div className="border-fill-tertiary/40 bg-background-tertiary relative overflow-hidden rounded-xl border p-6">
           <div className="space-y-4">
             <div className="space-y-1">
               <h2 className="text-text text-base font-semibold">{t(photoSyncResultKeys.history.heading)}</h2>
@@ -497,8 +483,7 @@ export function PhotoSyncResultPanel({
     const showSkeleton = isSummaryLoading || isAwaitingStatus
 
     return (
-      <div className="relative overflow-hidden p-6 bg-background-secondary">
-        <BorderOverlay />
+      <div className="border-fill-tertiary/40 bg-background-tertiary relative overflow-hidden rounded-xl border p-6">
         <div className="space-y-4">
           <div className="space-y-2">
             <h2 className="text-text text-base font-semibold">
@@ -565,8 +550,7 @@ export function PhotoSyncResultPanel({
         ))}
       </div>
 
-      <div className="relative overflow-hidden bg-background-tertiary">
-        <BorderOverlay />
+      <div className="border-fill-tertiary/40 bg-background-tertiary relative overflow-hidden rounded-xl border">
         <div className="p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-text text-base font-semibold">{t(photoSyncResultKeys.table.title)}</h3>
@@ -625,8 +609,7 @@ export function PhotoSyncResultPanel({
                       delay: index * 0.03,
                     }}
                   >
-                    <div className="border-border/20 mt-4 bg-fill/10 relative overflow-hidden rounded-lg">
-                      <BorderOverlay />
+                    <div className="border-fill-tertiary/30 bg-background relative mt-4 overflow-hidden rounded-lg border">
                       <div className="space-y-3 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="flex flex-wrap items-center gap-2">
@@ -681,7 +664,7 @@ export function PhotoSyncResultPanel({
                         ) : null}
 
                         {isExpanded ? (
-                          <div className="border-border/10 border-t pt-3">{renderActionDetails(action)}</div>
+                          <div className="border-fill-tertiary/20 border-t pt-3">{renderActionDetails(action)}</div>
                         ) : null}
                       </div>
                     </div>
@@ -715,7 +698,7 @@ function ManifestPreview({
     variant === 'database' ? 'photos.sync.conflicts.preview.database.empty' : photoSyncResultKeys.manifest.empty
   if (!manifest) {
     return (
-      <div className="border-border/20 bg-background-secondary/60 text-text-tertiary rounded-md border p-3 text-xs">
+      <div className="border-fill-tertiary/30 bg-background text-text-tertiary rounded-lg border p-3 text-xs">
         <p className="text-text text-sm font-semibold">{t(titleKey)}</p>
         <p className="mt-1">{t(emptyLabel)}</p>
       </div>
@@ -735,7 +718,7 @@ function ManifestPreview({
     : t('photos.sync.metadata.unknown')
 
   return (
-    <div className="border-border/20 bg-background-secondary/60 rounded-md border p-3">
+    <div className="border-fill-tertiary/30 bg-background rounded-lg border p-3">
       <div className="flex items-start gap-3">
         {manifest.thumbnailUrl ? (
           <img src={manifest.thumbnailUrl} alt={manifest.id} className="h-16 w-20 rounded-md object-cover" />

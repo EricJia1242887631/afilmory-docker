@@ -2,6 +2,7 @@ import { Button, Input } from '@afilmory/ui'
 import { clsxm } from '@afilmory/utils'
 import type { KeyboardEvent } from 'react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 type AutoSelectOption = {
   label: string
@@ -17,6 +18,7 @@ type AutoSelectProps = {
 }
 
 export function AutoSelect({ options, value, onChange, placeholder, disabled }: AutoSelectProps) {
+  const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const normalizedValueSet = useMemo(() => new Set(value.map((item) => item.toLowerCase())), [value])
   const normalizedQuery = query.trim().toLowerCase()
@@ -62,7 +64,7 @@ export function AutoSelect({ options, value, onChange, placeholder, disabled }: 
     <div className="space-y-3">
       <div
         className={clsxm(
-          'bg-background px-3 rounded border-[0.5px] py-2 transition-opacity duration-200',
+          'bg-background border-fill-tertiary/50 rounded-md border px-3 py-2 transition-opacity duration-200',
           disabled && 'pointer-events-none opacity-60',
         )}
       >
@@ -92,8 +94,8 @@ export function AutoSelect({ options, value, onChange, placeholder, disabled }: 
       </div>
 
       {(filteredOptions.length > 0 || showCreateOption) && !disabled ? (
-        <div className="bg-background-tertiary/70 rounded px-3 py-2">
-          <p className="text-text-tertiary mb-1 text-[11px]">选择或创建标签</p>
+        <div className="border-fill-tertiary/30 bg-background-tertiary rounded-lg border px-3 py-2">
+          <p className="text-text-tertiary mb-1 text-[11px]">{t('photos.upload.tags.hint')}</p>
           <div className="flex flex-wrap gap-1">
             {filteredOptions.map((option) => (
               <Button
@@ -101,7 +103,7 @@ export function AutoSelect({ options, value, onChange, placeholder, disabled }: 
                 type="button"
                 size="xs"
                 variant="ghost"
-                className="border-border/40 text-text-secondary hover:text-text rounded-full border px-2 py-0.5 text-[11px]"
+                className="border-fill-tertiary/30 text-text-secondary hover:text-text rounded-full border px-2 py-0.5 text-[11px]"
                 onClick={() => handleAddTag(option.label)}
               >
                 {option.label}
@@ -112,10 +114,10 @@ export function AutoSelect({ options, value, onChange, placeholder, disabled }: 
                 type="button"
                 size="xs"
                 variant="ghost"
-                className="border-dashed border-border/50 text-accent rounded-full border px-2 py-0.5 text-[11px]"
+                className="border-dashed border-fill-tertiary/40 text-accent rounded-full border px-2 py-0.5 text-[11px]"
                 onClick={() => handleAddTag(query)}
               >
-                创建“{query.trim()}”
+                {t('photos.upload.tags.create', { tag: query.trim() })}
               </Button>
             ) : null}
           </div>

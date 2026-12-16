@@ -156,6 +156,16 @@ export abstract class StaticAssetService {
       return value
     }
 
+    // 站点图标 / 上传 logo / 默认 web 图标由根路径提供，不能按后台前缀改写成
+    // `/platform/site-assets/...`（否则后台与超管页的 favicon 全部 404）。
+    if (
+      trimmed.startsWith('/site-assets/')
+      || trimmed.startsWith('/static/web/')
+      || trimmed.startsWith('/static/dashboard/')
+    ) {
+      return value
+    }
+
     const prefixed = `${this.routeSegment}${trimmed}`
     return value === trimmed ? prefixed : value.replace(trimmed, prefixed)
   }

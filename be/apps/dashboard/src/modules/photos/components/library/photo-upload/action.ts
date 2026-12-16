@@ -1,5 +1,7 @@
 import type { StoreApi } from 'zustand'
 
+import { getI18n } from '~/i18n'
+
 import { presentBillingUpgradeModal, resolveBillingUpgradeCategory } from '~/modules/billing/upgrade-prompts'
 
 import type { PhotoSyncProgressEvent } from '../../../types'
@@ -191,7 +193,7 @@ export class PhotoUploadActionImpl {
         if (upgradeCategory) {
           presentBillingUpgradeModal(upgradeCategory)
         }
-        const message = getErrorMessage(error, '上传失败，请稍后再试。')
+        const message = getErrorMessage(error, getI18n().t('photos.upload.error.fallback'))
         this.#set({
           uploadError: message,
           phase: 'error',
@@ -222,7 +224,7 @@ export class PhotoUploadActionImpl {
       this.#uploadAbortController?.abort()
       this.#uploadAbortController = null
       this.#set({
-        processingError: '服务器处理已终止',
+        processingError: getI18n().t('photos.upload.error.aborted'),
         phase: 'error',
       })
       this.#updateEntries(entries =>

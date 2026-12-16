@@ -5,7 +5,8 @@ import { toast } from 'sonner'
 import { useCancelCleanupPendingMutation, useCleanupPendingQuery } from '../hooks'
 
 export function CleanupPendingList({ enabled }: { enabled: boolean }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = i18n.resolvedLanguage || i18n.language || 'en'
   const query = useCleanupPendingQuery(enabled)
   const cancel = useCancelCleanupPendingMutation()
   const items = query.data?.items ?? []
@@ -19,9 +20,9 @@ export function CleanupPendingList({ enabled }: { enabled: boolean }) {
   }
 
   return (
-    <div className="border-border/40 min-h-0 flex-1 overflow-auto border">
-      <table className="divide-border/40 min-w-full divide-y text-sm">
-        <thead className="bg-background-secondary sticky top-0">
+    <div className="border-fill-tertiary/30 min-h-0 flex-1 overflow-auto rounded-lg border">
+      <table className="divide-fill-tertiary/30 min-w-full divide-y text-sm">
+        <thead className="bg-background-tertiary sticky top-0">
           <tr>
             <th className="px-3 py-2 text-left">{t('superadmin.cleanup.subject')}</th>
             <th className="px-3 py-2 text-left">{t('superadmin.cleanup.suspended-at')}</th>
@@ -29,7 +30,7 @@ export function CleanupPendingList({ enabled }: { enabled: boolean }) {
             <th className="px-3 py-2" />
           </tr>
         </thead>
-        <tbody className="divide-border/20 divide-y">
+        <tbody className="divide-fill-tertiary/20 divide-y">
           {items.map((item) => {
             const overdue = new Date(item.dueAt).getTime() <= Date.now()
             return (
@@ -42,9 +43,9 @@ export function CleanupPendingList({ enabled }: { enabled: boolean }) {
                       : t('superadmin.cleanup.subject-user')}
                   </div>
                 </td>
-                <td className="px-3 py-3">{new Date(item.suspendedAt).toLocaleDateString()}</td>
+                <td className="px-3 py-3">{new Date(item.suspendedAt).toLocaleDateString(locale)}</td>
                 <td className={`px-3 py-3 ${overdue ? 'text-red' : ''}`}>
-                  {new Date(item.dueAt).toLocaleDateString()}
+                  {new Date(item.dueAt).toLocaleDateString(locale)}
                   {overdue ? ` · ${t('superadmin.cleanup.due-now')}` : ''}
                 </td>
                 <td className="px-3 py-3 text-right">

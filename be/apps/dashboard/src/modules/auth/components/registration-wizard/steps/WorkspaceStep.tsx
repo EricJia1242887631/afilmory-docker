@@ -81,7 +81,7 @@ export const WorkspaceStep: FC<WorkspaceStepProps> = ({
                     }
                   }}
                   onBlur={field.handleBlur}
-                  placeholder="Acme Studio"
+                  placeholder={t('auth.registration.steps.workspace.name_placeholder')}
                   disabled={isSubmitting}
                   error={Boolean(error)}
                   autoComplete="organization"

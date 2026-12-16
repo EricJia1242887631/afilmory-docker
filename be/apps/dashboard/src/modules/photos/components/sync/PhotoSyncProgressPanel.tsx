@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 
 import { getActionTypeMeta, getConflictTypeLabel, PHOTO_ACTION_TYPE_CONFIG } from '../../constants'
 import type { PhotoSyncAction, PhotoSyncLogLevel, PhotoSyncProgressStage, PhotoSyncProgressState } from '../../types'
-import { BorderOverlay } from './PhotoSyncResultPanel'
 
 const photoSyncProgressKeys = {
   heading: {
@@ -214,8 +213,7 @@ export function PhotoSyncProgressPanel({ progress }: PhotoSyncProgressPanelProps
   const recentLogs = progress.logs.slice(-8).reverse()
 
   return (
-    <div className="bg-background-tertiary relative overflow-hidden p-6">
-      <BorderOverlay />
+    <div className="border-fill-tertiary/40 bg-background-tertiary relative overflow-hidden rounded-xl border p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-text text-base font-semibold">{heading}</h2>
@@ -232,8 +230,7 @@ export function PhotoSyncProgressPanel({ progress }: PhotoSyncProgressPanelProps
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {stageItems.map((item) => (
-          <div key={item.stage} className="border-border/20 bg-fill/10 relative overflow-hidden rounded-lg border p-4">
-            <BorderOverlay />
+          <div key={item.stage} className="border-fill-tertiary/30 bg-background relative overflow-hidden rounded-lg border p-4">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-text text-sm font-semibold">{t(item.config.labelKey)}</p>
@@ -260,7 +257,7 @@ export function PhotoSyncProgressPanel({ progress }: PhotoSyncProgressPanelProps
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {summaryItems.map((item) => (
-          <div key={item.label} className="bg-background-secondary/60 border-border/20 rounded-lg border p-4">
+          <div key={item.label} className="border-fill-tertiary/30 bg-background rounded-lg border p-4">
             <p className="text-text-tertiary text-xs tracking-wide uppercase">{item.label}</p>
             <p className="text-text mt-2 text-xl font-semibold">{item.value}</p>
           </div>
@@ -268,8 +265,7 @@ export function PhotoSyncProgressPanel({ progress }: PhotoSyncProgressPanelProps
       </div>
 
       {recentLogs.length > 0 ? (
-        <div className="border-border/20 bg-fill/10 mt-6 overflow-hidden rounded-lg border p-4">
-          <BorderOverlay />
+        <div className="border-fill-tertiary/30 bg-background mt-6 overflow-hidden rounded-lg border p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-text text-sm font-semibold">{t(photoSyncProgressKeys.logs.title)}</p>
             <span className="text-text-tertiary text-xs">
@@ -315,7 +311,7 @@ export function PhotoSyncProgressPanel({ progress }: PhotoSyncProgressPanelProps
               return (
                 <div
                   key={log.id}
-                  className="bg-background-secondary/40 text-text flex flex-wrap items-center gap-2 rounded-md px-3 py-2 text-xs"
+                  className="border-fill-tertiary/30 bg-background text-text flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-xs"
                 >
                   <span className="text-text-tertiary tabular-nums">{formatLogTimestamp(log.timestamp)}</span>
                   <span className={`${levelConfig.className} rounded-full px-2 py-0.5 text-[11px] font-medium`}>
@@ -335,8 +331,7 @@ export function PhotoSyncProgressPanel({ progress }: PhotoSyncProgressPanelProps
       ) : null}
 
       {lastAction ? (
-        <div className="border-border/20 bg-fill/10 mt-6 overflow-hidden rounded-lg border p-4">
-          <BorderOverlay />
+        <div className="border-fill-tertiary/30 bg-background mt-6 overflow-hidden rounded-lg border p-4">
           <p className="text-text-tertiary text-xs tracking-wide uppercase">{t(photoSyncProgressKeys.recent.title)}</p>
           <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
             <span className="bg-accent/10 text-accent rounded-full px-2 py-0.5">

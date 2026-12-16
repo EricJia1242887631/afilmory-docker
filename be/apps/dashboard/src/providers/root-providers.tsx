@@ -6,6 +6,7 @@ import { Provider } from 'jotai'
 import { domMax, LazyMotion, MotionConfig } from 'motion/react'
 import type { FC, PropsWithChildren } from 'react'
 
+import { SiteBrandingManager } from '~/components/common/SiteBrandingManager'
 import { jotaiStore } from '~/lib/jotai'
 import { queryClient } from '~/lib/query-client'
 
@@ -22,9 +23,10 @@ export const RootProviders: FC<PropsWithChildren> = ({ children }) => (
           <I18nProvider>
             <EventProvider />
             <StableRouterProvider />
+            <SiteBrandingManager />
 
             <ContextMenuProvider />
-            <ModalContainer />
+            <ModalContainer className="border-fill-tertiary/40 bg-background-tertiary rounded-xl border" />
             {children}
           </I18nProvider>
         </Provider>

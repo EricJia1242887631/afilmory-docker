@@ -1,10 +1,12 @@
 import { Button, ScrollArea } from '@afilmory/ui'
+import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/shallow'
 
 import { ProcessingPanel } from '../ProcessingPanel'
 import { usePhotoUploadStore } from '../store'
 
 export function ProcessingStep() {
+  const { t } = useTranslation()
   const { processingState, processingLogs } = usePhotoUploadStore(
     useShallow((state) => ({
       uploadEntries: state.uploadEntries,
@@ -18,8 +20,8 @@ export function ProcessingStep() {
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
       <div className="shrink-0 space-y-2">
-        <h2 className="text-text text-lg font-semibold">服务器处理进行中</h2>
-        <p className="text-text-tertiary text-sm">已完成文件上传，正在同步元数据和缩略图，请稍候。</p>
+        <h2 className="text-text text-lg font-semibold">{t('photos.upload.processing.title')}</h2>
+        <p className="text-text-tertiary text-sm">{t('photos.upload.processing.description')}</p>
       </div>
       <ScrollArea rootClassName="min-h-0 flex-1 -mx-4" viewportClassName="px-4">
         <ProcessingPanel state={processingState} logs={processingLogs} />
@@ -33,10 +35,10 @@ export function ProcessingStep() {
           onClick={abortCurrent}
           className="text-rose-300 hover:text-rose-200"
         >
-          停止处理
+          {t('photos.upload.processing.stop')}
         </Button>
         <Button type="button" variant="primary" size="sm" disabled isLoading>
-          服务器处理中...
+          {t('photos.upload.processing.submitting')}
         </Button>
       </div>
     </div>

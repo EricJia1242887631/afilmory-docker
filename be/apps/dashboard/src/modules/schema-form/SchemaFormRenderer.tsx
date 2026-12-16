@@ -39,12 +39,21 @@ function FieldDescription({ description }: { description?: string | null }) {
   return <p className="text-text-tertiary mt-1 text-xs">{description}</p>
 }
 
+// Lucide 1.x 移除了品牌图标并重命名了部分图标，这里做兼容映射，避免控制台报错。
+const SCHEMA_ICON_ALIASES: Record<string, string> = {
+  github: 'code-xml',
+  progress: 'loader-circle',
+  twitter: 'bird',
+}
+
 function SchemaIcon({ name, className }: { name?: string | null, className?: string }) {
   if (!name) {
     return null
   }
 
-  return <DynamicIcon name={name as any} className={clsxm('h-4 w-4', className)} />
+  const resolvedName = SCHEMA_ICON_ALIASES[name] ?? name
+
+  return <DynamicIcon name={resolvedName as any} className={clsxm('h-4 w-4', className)} />
 }
 
 function SecretFieldInput<Key extends string>({
@@ -245,12 +254,7 @@ function renderGroup<Key extends string>(
   }
 
   return (
-    <div key={node.id} className="bg-fill/5 relative rounded-lg p-5 transition-all duration-200">
-      {/* Subtle borders for nested groups */}
-      <div className="via-fill-tertiary/30 absolute top-0 right-0 left-0 h-[0.5px] bg-linear-to-r from-transparent to-transparent" />
-      <div className="via-fill-tertiary/30 absolute top-0 right-0 bottom-0 w-[0.5px] bg-linear-to-b from-transparent to-transparent" />
-      <div className="via-fill-tertiary/30 absolute right-0 bottom-0 left-0 h-[0.5px] bg-linear-to-r from-transparent to-transparent" />
-      <div className="via-fill-tertiary/30 absolute top-0 bottom-0 left-0 w-[0.5px] bg-linear-to-b from-transparent to-transparent" />
+    <div key={node.id} className="border-fill-tertiary/30 bg-background rounded-lg border p-5 transition-all duration-200">
 
       <div className="flex items-center gap-2">
         <SchemaIcon name={node.icon} className="text-accent" />

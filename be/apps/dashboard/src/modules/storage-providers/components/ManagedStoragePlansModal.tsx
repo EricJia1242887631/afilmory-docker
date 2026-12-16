@@ -21,6 +21,8 @@ const managedStorageI18nKeys = {
   quotaDescription: 'photos.storage.managed.quota.description',
   unavailable: 'photos.storage.managed.unavailable',
   empty: 'photos.storage.managed.empty',
+  capacitySection: 'photos.storage.managed.section.capacity',
+  priceSection: 'photos.storage.managed.section.price',
   capacityLabel: 'photos.storage.managed.capacity.label',
   capacityUnlimited: 'photos.storage.managed.capacity.unlimited',
   capacityUnknown: 'photos.storage.managed.capacity.unknown',
@@ -143,11 +145,11 @@ export const ManagedStoragePlansModal: ModalComponent<ManagedStoragePlansModalPr
             {t(managedStorageI18nKeys.errorLoad)}
           </div>
         ) : !plansQuery.data?.managedStorageEnabled ? (
-          <div className="rounded-lg border border-fill-tertiary bg-background-tertiary p-4 text-sm text-text-secondary">
+          <div className="border-fill-tertiary/40 bg-background-tertiary rounded-xl border p-4 text-sm text-text-secondary">
             {t(managedStorageI18nKeys.unavailable)}
           </div>
         ) : plansQuery.data.availablePlans.length === 0 ? (
-          <div className="rounded-lg border border-fill-tertiary bg-background-tertiary p-4 text-sm text-text-secondary">
+          <div className="border-fill-tertiary/40 bg-background-tertiary rounded-xl border p-4 text-sm text-text-secondary">
             {t(managedStorageI18nKeys.empty)}
           </div>
         ) : (
@@ -234,7 +236,7 @@ function PlanCard({
   return (
     <div
       className={clsxm(
-        'border-fill-tertiary bg-background-tertiary flex h-full flex-col rounded-lg border transition-all duration-200',
+        'border-fill-tertiary/40 bg-background-tertiary flex h-full flex-col rounded-xl border transition-all duration-200',
         isCurrent && 'border-accent/60 bg-background',
         !isCurrent && 'hover:border-fill-secondary',
       )}
@@ -257,11 +259,11 @@ function PlanCard({
       {/* Features Section */}
       <div className="flex-1 p-5 space-y-4">
         <div>
-          <p className="text-text-secondary mb-1.5 text-xs font-medium uppercase tracking-wider">Capacity</p>
+          <p className="text-text-secondary mb-1.5 text-xs font-medium uppercase tracking-wider">{t(managedStorageI18nKeys.capacitySection)}</p>
           <p className="text-text text-base font-semibold">{capacityLabel}</p>
         </div>
         <div>
-          <p className="text-text-secondary mb-1.5 text-xs font-medium uppercase tracking-wider">Price</p>
+          <p className="text-text-secondary mb-1.5 text-xs font-medium uppercase tracking-wider">{t(managedStorageI18nKeys.priceSection)}</p>
           <p className="text-text text-base font-semibold">{priceLabel}</p>
         </div>
       </div>

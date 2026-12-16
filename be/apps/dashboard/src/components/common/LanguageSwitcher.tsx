@@ -23,7 +23,7 @@ export function LanguageSwitcher() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-text-secondary transition-all duration-200 hover:bg-fill/50 hover:text-text focus:outline-none focus:ring-2 focus:ring-accent/40"
+          className="text-text-secondary hover:bg-fill/50 hover:text-text focus:ring-accent/40 flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-all duration-200 focus:outline-none focus:ring-2"
           aria-label={t('common.language')}
         >
           <Globe className="h-4 w-4" />

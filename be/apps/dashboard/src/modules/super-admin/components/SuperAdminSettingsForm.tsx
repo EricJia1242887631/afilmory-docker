@@ -184,7 +184,7 @@ export function SuperAdminSettingsForm({ visibleSectionIds }: SuperAdminSettings
   if (isLoading || !formState || !data) {
     return (
       <LinearBorderPanel className="space-y-4 p-6">
-        <div className="bg-fill/40 h-6 w-1/3 animate-pulse rounded-full" />
+        <div className="bg-fill/30 h-6 w-1/3 animate-pulse rounded-lg" />
         <div className="space-y-4">
           {['skeleton-1', 'skeleton-2', 'skeleton-3'].map((key) => (
             <div key={key} className="bg-fill/30 h-20 animate-pulse rounded-xl" />

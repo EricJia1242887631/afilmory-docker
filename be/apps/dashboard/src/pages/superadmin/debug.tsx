@@ -345,7 +345,7 @@ function BuilderDebugConsole() {
   return (
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_1fr]">
-        <LinearBorderPanel className="bg-background-tertiary/70 relative overflow-hidden rounded-xl p-6">
+        <LinearBorderPanel className="relative overflow-hidden p-6">
           <div className="space-y-5">
             <section className="space-y-3">
               <div className="flex items-center justify-between">
@@ -359,7 +359,7 @@ function BuilderDebugConsole() {
               <label
                 htmlFor="builder-debug-file"
                 className={clsxm(
-                  'border-border/30 bg-fill/10 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-8 text-center transition hover:border-accent/40 hover:bg-accent/5',
+                  'border-fill-tertiary/30 bg-background flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-8 text-center transition hover:border-accent/40 hover:bg-accent/5',
                   isRunning && 'pointer-events-none opacity-60',
                 )}
               >
@@ -379,7 +379,7 @@ function BuilderDebugConsole() {
               />
 
               {selectedFile ? (
-                <div className="text-text-secondary flex items-center justify-between rounded-lg bg-background-secondary/80 px-3 py-2 text-xs">
+                <div className="border-fill-tertiary/30 bg-background text-text-secondary flex items-center justify-between rounded-lg border px-3 py-2 text-xs">
                   <div>
                     <p className="text-text text-sm font-medium">{selectedFile.name}</p>
                     <p className="text-text-tertiary text-xs mt-0.5">
@@ -414,7 +414,7 @@ function BuilderDebugConsole() {
             </section>
 
             {runMeta ? (
-              <section className="space-y-2 rounded-lg bg-background-secondary/70 px-4 py-3 text-xs">
+              <section className="border-fill-tertiary/30 bg-background space-y-2 rounded-lg border px-4 py-3 text-xs">
                 <p className="text-text text-sm font-semibold">{t(builderDebugKeys.recent.title)}</p>
                 <div className="space-y-1">
                   <DetailRow label={t(builderDebugKeys.recent.file)}>{runMeta.filename}</DetailRow>
@@ -435,7 +435,7 @@ function BuilderDebugConsole() {
           </div>
         </LinearBorderPanel>
 
-        <LinearBorderPanel className="bg-background-tertiary/70 relative flex min-h-[420px] flex-col rounded-xl p-6">
+        <LinearBorderPanel className="relative flex min-h-[420px] flex-col p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-text text-base font-semibold">{t(builderDebugKeys.logs.title)}</p>
@@ -448,7 +448,7 @@ function BuilderDebugConsole() {
 
           <div
             ref={logViewportRef}
-            className="border-border/20 bg-background-secondary/40 mt-4 flex-1 overflow-y-auto rounded-xl border p-3"
+            className="border-fill-tertiary/30 bg-background mt-4 flex-1 overflow-y-auto rounded-xl border p-3"
           >
             {logEntries.length === 0 ? (
               <div className="text-text-tertiary flex h-full items-center justify-center text-sm">
@@ -468,7 +468,7 @@ function BuilderDebugConsole() {
         </LinearBorderPanel>
       </div>
 
-      <LinearBorderPanel className="bg-background-tertiary/70 rounded-xl p-6">
+      <LinearBorderPanel className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-text text-base font-semibold">{t(builderDebugKeys.output.title)}</p>
@@ -499,7 +499,7 @@ function BuilderDebugConsole() {
             </div>
 
             {manifestJson ? (
-              <pre className="border-border/30 bg-background-secondary/70 relative max-h-[360px] overflow-auto rounded-xl border p-4 text-xs text-text">
+              <pre className="border-fill-tertiary/30 bg-background relative max-h-[360px] overflow-auto rounded-xl border p-4 text-xs text-text">
                 {manifestJson}
               </pre>
             ) : (
@@ -516,7 +516,7 @@ function BuilderDebugConsole() {
 
 function SummaryTile({ label, value, isMono }: { label: string; value: string; isMono?: boolean }) {
   return (
-    <div className="border-border/30 bg-background-secondary/60 rounded-lg border px-3 py-2 text-xs">
+    <div className="border-fill-tertiary/30 bg-background rounded-lg border px-3 py-2 text-xs">
       <p className="text-text-tertiary uppercase tracking-wide">{label}</p>
       <p className={clsxm('text-text mt-1 text-sm wrap-break-word', isMono && 'font-mono text-[11px]')}>{value}</p>
     </div>

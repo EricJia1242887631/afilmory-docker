@@ -303,7 +303,7 @@ function SectionPanel({
   children: ReactNode
 }) {
   return (
-    <LinearBorderPanel className={clsxm('bg-background-tertiary p-4 sm:p-5', className)}>
+    <LinearBorderPanel className={clsxm('p-4 sm:p-5', className)}>
       <div className="space-y-1.5 sm:space-y-2">
         <h2 className="text-text text-xs sm:text-sm font-semibold">{title}</h2>
         <p className="text-text-tertiary text-[12px] sm:text-[13px] leading-relaxed">{description}</p>

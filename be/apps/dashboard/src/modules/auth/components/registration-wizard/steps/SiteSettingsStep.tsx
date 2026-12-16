@@ -37,7 +37,7 @@ export const SiteSettingsStep: FC<SiteSettingsStepProps> = ({
             <h2 className="text-text text-lg font-semibold">{t('auth.registration.steps.site.branding_title')}</h2>
             <p className="text-text-secondary text-sm">{t('auth.registration.steps.site.branding_description')}</p>
           </section>
-          <div className="bg-fill/40 h-56 animate-pulse rounded-2xl border border-white/5" />
+          <div className="bg-fill/30 h-56 animate-pulse rounded-xl border border-fill-tertiary/30" />
         </div>
       )
     }

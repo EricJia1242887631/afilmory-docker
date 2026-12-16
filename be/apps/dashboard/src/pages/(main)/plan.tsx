@@ -264,7 +264,7 @@ function PlanCard({
   }
 
   return (
-    <LinearBorderPanel className="bg-background-secondary/70 p-5">
+    <LinearBorderPanel className="p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold text-text">{plan.name}</h2>
@@ -359,7 +359,7 @@ function PlanSkeleton() {
       {Array.from({ length: 2 }).map((_, index) => (
         <div
           key={`plan-skeleton-${index}`}
-          className="rounded-2xl border border-border/30 bg-background-secondary/40 p-5"
+          className="border-fill-tertiary/40 bg-background-tertiary rounded-xl border p-5"
         >
           <div className="bg-fill/50 h-6 w-1/2 animate-pulse rounded" />
           <div className="bg-fill/30 mt-2 h-4 w-2/3 animate-pulse rounded" />

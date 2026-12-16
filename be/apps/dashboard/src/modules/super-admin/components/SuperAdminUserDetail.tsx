@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { toast } from 'sonner'
 
 import { LinearBorderPanel } from '~/components/common/LinearBorderPanel'
+import { useLocaleDateFormat } from '~/lib/use-locale-date-format'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '~/components/ui/tabs'
 
 import {
@@ -12,9 +13,6 @@ import {
   useSuperAdminUserQuery,
   useUpdateSuperAdminUserBanMutation,
 } from '../hooks'
-
-const DATE_FORMATTER = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short' })
-const formatDate = (value: string | null | undefined) => (value ? DATE_FORMATTER.format(new Date(value)) : '—')
 
 export function SuperAdminUserDetail({ userId }: { userId: string }) {
   const { t } = useTranslation()
@@ -134,6 +132,7 @@ export function SuperAdminUserDetail({ userId }: { userId: string }) {
 
 function Overview({ data }: { data: NonNullable<ReturnType<typeof useSuperAdminUserQuery>['data']> }) {
   const { t } = useTranslation()
+  const formatDate = useLocaleDateFormat()
   const fields: Array<[string, string]> = [
     [t('superadmin.users.detail.fields.email-verified'), data.user.emailVerified ? t('common.yes') : t('common.no')],
     [
@@ -163,6 +162,7 @@ const DETAIL_TABS = [
 
 function Workspaces({ rows }: { rows: NonNullable<ReturnType<typeof useSuperAdminUserQuery>['data']>['memberships'] }) {
   const { t } = useTranslation()
+  const formatDate = useLocaleDateFormat()
   return (
     <DataTable
       headers={[
@@ -194,6 +194,7 @@ function Workspaces({ rows }: { rows: NonNullable<ReturnType<typeof useSuperAdmi
 
 function Authentication({ data }: { data: NonNullable<ReturnType<typeof useSuperAdminUserQuery>['data']> }) {
   const { t } = useTranslation()
+  const formatDate = useLocaleDateFormat()
   return (
     <div className="space-y-4">
       <DefinitionPanel
@@ -229,6 +230,7 @@ function Authentication({ data }: { data: NonNullable<ReturnType<typeof useSuper
 
 function Activity({ rows }: { rows: NonNullable<ReturnType<typeof useSuperAdminUserQuery>['data']>['activities'] }) {
   const { t } = useTranslation()
+  const formatDate = useLocaleDateFormat()
   return (
     <DataTable
       headers={[
@@ -252,6 +254,7 @@ function Commercial({
   rows: NonNullable<ReturnType<typeof useSuperAdminUserQuery>['data']>['subscriptions']
 }) {
   const { t } = useTranslation()
+  const formatDate = useLocaleDateFormat()
   return (
     <DataTable
       headers={[
@@ -279,6 +282,7 @@ function Commercial({
 
 function Mobile({ data }: { data: NonNullable<ReturnType<typeof useSuperAdminUserQuery>['data']> }) {
   const { t } = useTranslation()
+  const formatDate = useLocaleDateFormat()
   return (
     <div className="space-y-4">
       <DefinitionPanel
@@ -314,8 +318,8 @@ function Mobile({ data }: { data: NonNullable<ReturnType<typeof useSuperAdminUse
 
 function DefinitionPanel({ fields }: { fields: Array<[string, string]> }) {
   return (
-    <LinearBorderPanel className="bg-background-secondary p-5">
-      <dl className="grid gap-px overflow-hidden border border-border/40 bg-border/40 sm:grid-cols-2">
+    <LinearBorderPanel className="p-5">
+      <dl className="border-fill-tertiary/30 bg-fill-tertiary/40 grid gap-px overflow-hidden rounded-lg border sm:grid-cols-2">
         {fields.map(([label, value]) => (
           <div key={label} className="bg-background px-4 py-3">
             <dt className="text-text-tertiary text-xs">{label}</dt>
@@ -328,9 +332,10 @@ function DefinitionPanel({ fields }: { fields: Array<[string, string]> }) {
 }
 
 function DataTable({ headers, rows }: { headers: string[], rows: Array<{ cells: React.ReactNode[], key: string }> }) {
+  const { t } = useTranslation()
   return (
-    <LinearBorderPanel className="bg-background-secondary overflow-x-auto p-5">
-      <table className="min-w-full divide-y divide-border/40 text-sm">
+    <LinearBorderPanel className="overflow-x-auto p-5">
+      <table className="min-w-full divide-y divide-fill-tertiary/30 text-sm">
         <thead>
           <tr>
             {headers.map(header => (
@@ -340,7 +345,7 @@ function DataTable({ headers, rows }: { headers: string[], rows: Array<{ cells: 
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border/20">
+        <tbody className="divide-y divide-fill-tertiary/20">
           {rows.map(row => (
             <tr key={row.key}>
               {row.cells.map((cell, cellIndex) => (
@@ -353,7 +358,7 @@ function DataTable({ headers, rows }: { headers: string[], rows: Array<{ cells: 
           {rows.length === 0 ? (
             <tr>
               <td colSpan={headers.length} className="text-text-secondary px-3 py-10 text-center">
-                No data
+                {t('superadmin.users.detail.empty')}
               </td>
             </tr>
           ) : null}

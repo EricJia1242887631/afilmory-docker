@@ -10,21 +10,21 @@ import { Modal, modalItemsAtom } from './ModalManager'
 import { modalStore } from './store'
 import type { ModalComponent } from './types'
 
-export function ModalContainer() {
+export function ModalContainer({ className }: { className?: string } = {}) {
   const items = useAtomValue(modalItemsAtom, { store: modalStore })
 
   return (
     <div id="global-modal-container">
       <AnimatePresence initial={false}>
         {items.map(item => (
-          <ModalWrapper key={item.id} item={item} />
+          <ModalWrapper key={item.id} item={item} className={className} />
         ))}
       </AnimatePresence>
     </div>
   )
 }
 
-function ModalWrapper({ item }: { item: ModalItem }) {
+function ModalWrapper({ item, className }: { item: ModalItem; className?: string }) {
   const [open, setOpen] = useState(true)
 
   useEffect(() => {
@@ -70,7 +70,7 @@ function ModalWrapper({ item }: { item: ModalItem }) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className={clsxm('w-full max-w-md', contentClassName)}
+        className={clsxm('w-full max-w-md', className, contentClassName)}
         onAnimationComplete={handleAnimationComplete}
         dismissOnOutsideClick={item.dismissOnOutsideClick ?? dismissOnOutsideClick}
         {...restContentConfig}
